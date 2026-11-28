@@ -32,7 +32,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
   });
 
   describe('packageOimBinary', () => {
-    it('debe lanzar error si no se provee token', async () => {
+    it('throws if no token is provided', async () => {
       const imageBytes = new Uint8Array([1, 2, 3]);
       const metadata = { oim_id: 'test' };
 
@@ -41,7 +41,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       );
     });
 
-    it('debe enviar FormData con OIM_PACKAGE_FIELDS.file y metadata con Authorization: Bearer', async () => {
+    it('sends FormData with OIM_PACKAGE_FIELDS.file and metadata with Authorization: Bearer', async () => {
       const imageBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
       const metadata = { oim_id: 'test-package-1', slots: [] };
       const mockBlob = new Blob([new Uint8Array([99, 88, 77])], { type: 'image/png' });
@@ -78,7 +78,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       expect(downloadFileName).toBe('banner_promocional.oim.png');
     });
 
-    it('debe soportar number[] para imageBytes y nombre de archivo por defecto', async () => {
+    it('supports number[] for imageBytes and a default file name', async () => {
       const imageArray = [137, 80, 78, 71];
       const metadata = { test: true };
       const mockBlob = new Blob();
@@ -92,7 +92,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       expect(downloadFileName).toBe('oim_export.oim.png');
     });
 
-    it('debe lanzar error cuando el servidor devuelve error HTTP', async () => {
+    it('throws when the server returns an HTTP error', async () => {
       globalThis.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 500,
@@ -107,13 +107,13 @@ describe('OIM API Client (src/ui/api.ts)', () => {
   });
 
   describe('consumeAiQuota', () => {
-    it('debe lanzar error si no se provee token', async () => {
+    it('throws if no token is provided', async () => {
       await expect(consumeAiQuota('')).rejects.toThrow(
         'Authentication required: you must sign in to OIM to translate.'
       );
     });
 
-    it('debe lanzar error de sesión si el servidor responde 401', async () => {
+    it('throws a session error if the server responds 401', async () => {
       globalThis.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 401,
@@ -125,7 +125,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       );
     });
 
-    it('debe lanzar error si la cuota de IA está agotada (allowed: false)', async () => {
+    it('throws if the AI quota is exhausted (allowed: false)', async () => {
       globalThis.fetch = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
@@ -142,7 +142,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       );
     });
 
-    it('debe retornar resultado exitoso si la cuota permite la consulta (allowed: true)', async () => {
+    it('returns a successful result if the quota allows the request (allowed: true)', async () => {
       globalThis.fetch = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
@@ -171,13 +171,13 @@ describe('OIM API Client (src/ui/api.ts)', () => {
   });
 
   describe('translateSlotText', () => {
-    it('debe lanzar error si no se provee token', async () => {
+    it('throws if no token is provided', async () => {
       await expect(translateSlotText('Hola', 'es', 'en', '')).rejects.toThrow(
         'Authentication required: you must sign in to OIM to translate.'
       );
     });
 
-    it('no debe consumir cuota ni traducir si el texto está vacío o el idioma origen es igual al destino', async () => {
+    it('does not consume quota or translate if the text is empty or the source language equals the target', async () => {
       const fetchSpy = vi.fn();
       globalThis.fetch = fetchSpy;
 
@@ -187,15 +187,15 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it('debe consumir cuota en backend y luego retornar traducción del editor', async () => {
+    it('consumes quota on the backend, then returns the translation from the editor', async () => {
       globalThis.fetch = vi.fn()
-        // 1. Llamada a /v1/ai/quota
+        // 1. Call to /v1/ai/quota
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
           json: async () => ({ allowed: true, remaining: 10, plan: 'Pro', maxQuota: 50 }),
         })
-        // 2. Llamada a Google Translate
+        // 2. Call to Google Translate
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
@@ -211,7 +211,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       expect(init.headers.Authorization).toBe('Bearer trans-token');
     });
 
-    it('debe rechazar si la cuota de IA está agotada y no realizar traducción', async () => {
+    it('rejects without translating if the AI quota is exhausted', async () => {
       globalThis.fetch = vi.fn().mockResolvedValueOnce({
         ok: true,
         status: 200,
@@ -221,7 +221,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       await expect(translateSlotText('Texto importante', 'es', 'fr', 'trans-token')).rejects.toThrow(
         /AI quota exhausted/
       );
-      // Solo 1 llamada (a la cuota), no llegó a Google Translate
+      // Only 1 call (the quota); it never reached Google Translate
       expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     });
   });
@@ -278,7 +278,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     vi.restoreAllMocks();
   });
 
-  it('debe exportar la lista de ALLOWED_ORIGINS estricta', () => {
+  it('exports the strict ALLOWED_ORIGINS list', () => {
     expect(ALLOWED_ORIGINS).toEqual([
       'https://design.penpot.app',
       'https://oim.media',
@@ -288,7 +288,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     ]);
   });
 
-  it('debe registrar el listener de onAuthStateChange en initSupabaseAuth', () => {
+  it('registers the onAuthStateChange listener in initSupabaseAuth', () => {
     let capturedCallback: any = null;
     const mockAuthListener = vi.fn((_session: any) => {});
     const mockSupabaseClient: any = {
@@ -314,7 +314,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     expect(mockAuthListener).toHaveBeenCalledWith(mockSession);
   });
 
-  it('debe delegar el login por correo a oim.media/#/auth mediante popup seguro con Turnstile', async () => {
+  it('delegates email login to oim.media/#/auth through a secure popup with Turnstile', async () => {
     const popupObj = { closed: false, focus: vi.fn() };
     const mockClient: any = {
       auth: {
@@ -338,7 +338,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
       expect.stringContaining('width=520,height=620')
     );
 
-    // Un mensaje de otra fuente aunque tenga origen permitido debe rechazarse
+    // A message from another source must be rejected even if its origin is allowed
     const otherSource = new MessageChannel().port1;
     window.dispatchEvent(
       new MessageEvent('message', {
@@ -353,7 +353,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     otherSource.close();
     expect(mockClient.auth.setSession).not.toHaveBeenCalled();
 
-    // Un mensaje desde el popup autorizado restaura la sesión
+    // A message from the authorized popup restores the session
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://oim.media',
@@ -373,7 +373,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     });
   });
 
-  it('debe delegar signOut a supabase.auth.signOut', async () => {
+  it('delegates signOut to supabase.auth.signOut', async () => {
     const mockClient: any = {
       auth: {
         signOut: vi.fn().mockResolvedValue({ error: null }),
@@ -388,7 +388,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     expect(result.error).toBeNull();
   });
 
-  it('debe obtener la sesión actual con getCurrentSession', async () => {
+  it('gets the current session with getCurrentSession', async () => {
     const mockSession = { access_token: 'current-token', user: { email: 'cur@oim.media' } };
     const mockClient: any = {
       auth: {
@@ -403,7 +403,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     expect(session).toEqual(mockSession);
   });
 
-  it('debe iniciar flujo OAuth con skipBrowserRedirect: true y abrir ventana emergente', async () => {
+  it('starts the OAuth flow with skipBrowserRedirect: true and opens a popup', async () => {
     const mockClient: any = {
       auth: {
         signInWithOAuth: vi.fn().mockResolvedValue({
@@ -440,7 +440,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
       expect.stringContaining('width=520,height=620')
     );
 
-    // Simular recepción de mensaje desde origen autorizado
+    // Simulate receiving a message from an authorized origin
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://oim.media',
@@ -454,7 +454,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
       })
     );
 
-    // Esperar a que se procese el evento asíncrono
+    // Wait for the async event to be processed
     await vi.waitFor(() => {
       expect(mockClient.auth.setSession).toHaveBeenCalledWith({
         access_token: 'google-oauth-access-token',
@@ -464,7 +464,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
     });
   });
 
-  it('debe rechazar mensajes de postMessage de orígenes maliciosos no autorizados', async () => {
+  it('rejects postMessage messages from unauthorized malicious origins', async () => {
     const mockClient: any = {
       auth: {
         signInWithOAuth: vi.fn().mockResolvedValue({
@@ -482,7 +482,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
 
     await signInWithGoogleOAuth();
 
-    // Enviar mensaje desde origen malicioso
+    // Send a message from a malicious origin
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://malicious-attacker.com',
@@ -500,7 +500,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
   });
 
   describe('parseAuthUrl', () => {
-    it('debe extraer access_token y refresh_token de un enlace de callback de Supabase', () => {
+    it('extracts access_token and refresh_token from a Supabase callback link', () => {
       const url = 'https://oim.media/#access_token=token-123&refresh_token=refresh-456&expires_in=3600&token_type=bearer';
       const parsed = parseAuthUrl(url);
       expect(parsed).toEqual({
@@ -509,7 +509,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
       });
     });
 
-    it('debe extraer tokens de un fragmento con hash router anidado', () => {
+    it('extracts tokens from a fragment with a nested hash router', () => {
       const url = 'https://oim.media/#/auth-callback#access_token=tok-abc&refresh_token=ref-xyz';
       const parsed = parseAuthUrl(url);
       expect(parsed).toEqual({
@@ -518,7 +518,7 @@ describe('Supabase Auth Module (src/ui/auth.ts)', () => {
       });
     });
 
-    it('debe retornar null si falta el token o la cadena es vacía', () => {
+    it('returns null if the token is missing or the string is empty', () => {
       expect(parseAuthUrl('')).toBeNull();
       expect(parseAuthUrl('https://oim.media/#error=unauthorized')).toBeNull();
     });

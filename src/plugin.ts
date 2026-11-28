@@ -129,7 +129,7 @@ export async function computeSha256(imageBytes: Uint8Array | null): Promise<stri
 }
 
 /**
- * Resuelve el nombre humano y legible de la tipografía Penpot (ej. "Source Sans Pro" en vez de "sourcesanspro").
+ * Resolves the readable name of a Penpot font (e.g. "Source Sans Pro" instead of "sourcesanspro").
  */
 export function resolveFontFamilyName(node: any): string {
   if (typeof penpot !== 'undefined' && penpot.fonts && typeof penpot.fonts.findById === 'function' && node.fontId) {
@@ -151,7 +151,7 @@ export function resolveFontFamilyName(node: any): string {
 }
 
 /**
- * Parsea bloques @font-face devueltos por `penpot.generateFontFaces` y extrae sus descriptores.
+ * Parses the @font-face blocks returned by `penpot.generateFontFaces` and extracts their descriptors.
  */
 export function parseFontFaces(css: string): EmbeddedFontDescriptor[] {
   const descriptors: EmbeddedFontDescriptor[] = [];
@@ -193,12 +193,12 @@ export function parseFontFaces(css: string): EmbeddedFontDescriptor[] {
 }
 
 /**
- * Descarga los binarios de fuente desde el contexto del plugin.
+ * Downloads the font binaries from the plugin context.
  *
- * El código del plugin corre dentro de la página de Penpot (mismo origen que
- * `/fonts/*.woff`), así que aquí no aplica CORS. El iframe de la UI vive en otro
- * origen y Penpot no envía `Access-Control-Allow-Origin`, por eso la UI no puede
- * descargarlas. Las URLs que comparten binario se descargan una sola vez.
+ * The plugin code runs inside the Penpot page (same origin as
+ * `/fonts/*.woff`), so CORS does not apply here. The UI iframe lives on another
+ * origin and Penpot sends no `Access-Control-Allow-Origin`, so the UI cannot
+ * download them. URLs that share a binary are downloaded once.
  */
 export async function attachFontBytes(
   descriptors: EmbeddedFontDescriptor[],
@@ -213,7 +213,7 @@ export async function attachFontBytes(
         const res = await fetchFn(d.url);
         cache.set(d.url, res.ok ? new Uint8Array(await res.arrayBuffer()) : null);
       } catch (e) {
-        console.warn('[OIM] No se pudo descargar la fuente desde el plugin:', d.url, e);
+        console.warn('[OIM] Could not download the font from the plugin:', d.url, e);
         cache.set(d.url, null);
       }
     }
@@ -320,12 +320,12 @@ export function updateNodeText(
 }
 
 /**
- * Extrae la geometría de los slots de texto activos en el Board seleccionado.
+ * Extracts the geometry of the active text slots in the selected Board.
  *
- * NOTA DE ARQUITECTURA:
- * Conforme a la directiva OIM, los slots interactivos son estrictamente de texto (multilingüe y dinámico).
- * Los elementos no textuales (fondos, rectángulos, fotos, badges) son estáticos y se renderizan
- * horneados en el PNG base limpio (`image_bytes`).
+ * ARCHITECTURE NOTE:
+ * Per the OIM spec, interactive slots are strictly text (multilingual and dynamic).
+ * Non-text elements (backgrounds, rectangles, photos, badges) are static and are rendered
+ * into the clean base PNG (`image_bytes`).
  */
 export async function exportSelection(
   baseLang = 'es',
@@ -341,7 +341,7 @@ export async function exportSelection(
       return;
     }
 
-    // Buscar Board contenedor
+    // Find the containing Board
     let board: any = selection[0];
     while (board && board.type !== 'board') {
       board = board.parent;
@@ -518,7 +518,7 @@ export async function exportSelection(
       }
     }
 
-    // Extraer descriptores de fuentes WOFF mediante la API nativa de Penpot
+    // Extract WOFF font descriptors through the native Penpot API
     let font_descriptors: EmbeddedFontDescriptor[] = [];
     try {
       if (typeof penpot.generateFontFaces === 'function' && activeSlotNodes.length > 0) {
@@ -547,7 +547,7 @@ export async function exportSelection(
       await new Promise((resolve) => setTimeout(resolve, renderDelayMs));
     }
 
-    // Ocultar los slots de texto para que la captura del fondo quede 100% limpia sin textos sobreimpresos
+    // Hide the text slots so the background capture has no text on top
     const originalVisibility: OriginalVisibilityItem[] = [];
     for (const node of activeSlotNodes as any[]) {
       originalVisibility.push({
@@ -612,7 +612,7 @@ export async function finishExportSelection(): Promise<void> {
         imageHash = await computeSha256(imageBytes);
       }
     } finally {
-      // Restaurar visibilidad original de las capas de texto
+      // Restore the original visibility of the text layers
       for (const item of originalVisibility) {
         const node = item.node as any;
         try {
@@ -734,7 +734,7 @@ export async function finishPackageBackground(): Promise<void> {
         imageHash = await computeSha256(imageBytes);
       }
     } finally {
-      // Restaurar visibilidad
+      // Restore visibility
       for (const item of originalVisibility) {
         const node = item.node as any;
         try {

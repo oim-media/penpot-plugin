@@ -84,7 +84,7 @@ describe('Penpot Font Embedding for OIM Schema Compliance', () => {
 
     const embedded = await fetchAndEmbedFonts(descriptors, mockFetch as unknown as typeof fetch);
 
-    // Registra tanto 'sourcesanspro' como el alias 'Source Sans Pro' para infalibilidad de coincidencia
+    // Registers both 'sourcesanspro' and the alias 'Source Sans Pro' so matching never fails
     expect(embedded).toHaveLength(2);
     expect(embedded.some((e) => e.family === 'sourcesanspro')).toBe(true);
     expect(embedded.some((e) => e.family === 'Source Sans Pro')).toBe(true);

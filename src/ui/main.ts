@@ -35,7 +35,7 @@ import {
 import { fetchAndEmbedFontsWithReport, type FontIssue } from './fonts';
 import { detectLanguageFromTexts, getLanguageName, getAvailableLanguages } from './lang';
 
-// Estado global de la interfaz
+// Global UI state
 let currentSession: Session | null = null;
 let allExtractedSlots: OimSlot[] = [];
 let fontDescriptors: EmbeddedFontDescriptor[] = [];
@@ -55,7 +55,7 @@ let activeLanguages: string[] = ['en'];
 let compileDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 let statusTimer: ReturnType<typeof setTimeout> | null = null;
 
-// Referencias del DOM
+// DOM references
 const userEmailEl = document.getElementById('user-email') as HTMLSpanElement;
 const btnSignOut = document.getElementById('btn-sign-out') as HTMLButtonElement;
 const statusBadge = document.getElementById('status-badge') as HTMLDivElement;
@@ -91,7 +91,7 @@ const detailsJson = document.getElementById('details-json') as HTMLElement;
 const jsonViewer = document.getElementById('json-viewer') as HTMLTextAreaElement;
 
 /**
- * Notifica un mensaje al script principal de Penpot mediante postMessage.
+ * Notifies the main Penpot script through postMessage.
  */
 function postToPlugin(message: UIToPluginMessage): void {
   if (typeof parent !== 'undefined' && parent.postMessage) {
@@ -100,7 +100,7 @@ function postToPlugin(message: UIToPluginMessage): void {
 }
 
 /**
- * Muestra el banner flotante de estado / notificaciones.
+ * Shows the floating status / notification banner.
  */
 function showStatus(text: string, type: 'info' | 'success' | 'error' = 'info', autoHideMs = 4500): void {
   if (!statusBadge) return;
@@ -118,9 +118,9 @@ function showStatus(text: string, type: 'info' | 'success' | 'error' = 'info', a
 }
 
 /**
- * Actualiza la interfaz de usuario en función de la sesión de autenticación activa.
- * Cuando el usuario NO está autenticado, solo se muestra el formulario de inicio de sesión
- * para evitar sobrecargar la ventana reducida del plugin.
+ * Updates the UI according to the active authentication session.
+ * When the user is NOT signed in, only the sign-in form is shown
+ * so the small plugin window is not overloaded.
  */
 function updateAuthUI(session: Session | null): void {
   currentSession = session;
@@ -145,7 +145,7 @@ function updateAuthUI(session: Session | null): void {
 }
 
 /**
- * Inicializa la autenticación con Supabase.
+ * Initializes authentication with Supabase.
  */
 function setupAuth(): void {
   initSupabaseAuth(
@@ -180,14 +180,14 @@ function setupAuth(): void {
     },
   });
 
-  // Login con Google OAuth
+  // Google OAuth login
   btnGoogleLogin.addEventListener('click', async () => {
     btnGoogleLogin.disabled = true;
     showStatus('Starting Google sign-in...', 'info');
     await signInWithGoogleOAuth(bindPopupCallbacks(btnGoogleLogin, 'Error signing in with Google'));
   });
 
-  // Login con correo delegado a oim.media (Cloudflare Turnstile + invite-only)
+  // Email login delegated to oim.media (Cloudflare Turnstile + invite-only)
   if (btnOimLogin) {
     btnOimLogin.addEventListener('click', () => {
       btnOimLogin.disabled = true;
@@ -196,7 +196,7 @@ function setupAuth(): void {
     });
   }
 
-  // Cerrar sesión
+  // Sign out
   btnSignOut.addEventListener('click', async () => {
     await signOut();
     updateAuthUI(null);
@@ -205,8 +205,8 @@ function setupAuth(): void {
 }
 
 /**
- * Actualiza dinámicamente las opciones del selector de idiomas a añadir,
- * excluyendo el idioma base y los que ya están activos.
+ * Updates the options of the add-language selector,
+ * excluding the base language and the active ones.
  */
 function updateAddLanguageDropdown(): void {
   if (!selectNewLang) return;
@@ -242,7 +242,7 @@ function updateAddLanguageDropdown(): void {
 }
 
 /**
- * Renderiza la barra de pestañas globales de idiomas.
+ * Renders the global language tab bar.
  */
 function renderGlobalLangTabs(): void {
   if (!globalLangBar) return;
@@ -268,7 +268,7 @@ function renderGlobalLangTabs(): void {
       renderGlobalLangTabs();
       renderSlotsEditor();
 
-      // Sincronizar el texto del canvas de Penpot con el idioma activo
+      // Sync the Penpot canvas text with the active language
       for (const slot of allExtractedSlots) {
         if (slot.isActive !== false && slot.content?.[lang]) {
           postToPlugin({
@@ -286,7 +286,7 @@ function renderGlobalLangTabs(): void {
 }
 
 /**
- * Actualiza el visor JSON con el payload sanitizado y compilado.
+ * Updates the JSON viewer with the sanitized, compiled payload.
  */
 function updateJsonViewer(customPayload?: any): void {
   if (!jsonViewer) return;
@@ -335,8 +335,8 @@ function renderFontWarnings(issues: FontIssue[]): void {
 }
 
 /**
- * Descarga e incrusta las fuentes detectadas en el documento Penpot,
- * actualizando los avisos de licencia o descarga en la interfaz.
+ * Downloads and embeds the fonts detected in the Penpot document,
+ * updating the licence or download warnings in the UI.
  */
 async function syncEmbeddedFonts(): Promise<EmbeddedFont[]> {
   if (fontsSynced) {
@@ -364,7 +364,7 @@ async function syncEmbeddedFonts(): Promise<EmbeddedFont[]> {
 }
 
 /**
- * Recompila la vista previa del JSON en local (sin red) con debouncing.
+ * Recompiles the JSON preview locally (no network), debounced.
  */
 function triggerDebouncedCompile(): void {
   updateJsonViewer();
@@ -387,13 +387,13 @@ function triggerDebouncedCompile(): void {
 
       updateJsonViewer(compileRaw(payload as any, { round: true }));
     } catch {
-      // Retiene el payload local si la red falla
+      // Keep the local payload if the network fails
     }
   }, 400);
 }
 
 /**
- * Renderiza el listado interactivo de slots de texto.
+ * Renders the interactive list of text slots.
  */
 function renderSlotsEditor(): void {
   if (!slotsContainer) return;
@@ -404,7 +404,7 @@ function renderSlotsEditor(): void {
     slotsCount.textContent = `${activeCount}/${allExtractedSlots.length}`;
   }
 
-  // Actualizar visibilidad y textos del banner de traducción masiva
+  // Update the visibility and texts of the bulk translation banner
   if (translateAllBox) {
     if (activeGlobalLang !== currentBaseLang && allExtractedSlots.length > 0) {
       translateAllBox.classList.remove('hidden');
@@ -424,7 +424,7 @@ function renderSlotsEditor(): void {
     const isActive = slot.isActive !== false;
     item.className = `slot-item ${isActive ? '' : 'inactive'}`;
 
-    // Cabecera del Slot
+    // Slot header
     const header = document.createElement('div');
     header.className = 'slot-item-header';
 
@@ -475,7 +475,7 @@ function renderSlotsEditor(): void {
 
     header.appendChild(titleDiv);
 
-    // Controles específicos de texto
+    // Text-specific controls
     const controls = document.createElement('div');
     controls.className = 'slot-controls';
 
@@ -495,7 +495,7 @@ function renderSlotsEditor(): void {
       if (!slot.content) slot.content = {};
       slot.content[activeGlobalLang] = textarea.value;
 
-      // Enlace bidireccional en tiempo real con Penpot canvas
+      // Two-way live link with the Penpot canvas
       postToPlugin({
         type: 'update-node-text',
         nodeId: slot.id,
@@ -508,7 +508,7 @@ function renderSlotsEditor(): void {
 
     textRow.appendChild(textarea);
 
-    // Fila de herramientas: control de tamaño de fuente (px/cqw) y traducción automática
+    // Tools row: font size control (px/cqw) and automatic translation
     const toolsRow = document.createElement('div');
     toolsRow.className = 'slot-size-row';
     toolsRow.style.justifyContent = 'space-between';
@@ -544,7 +544,7 @@ function renderSlotsEditor(): void {
 
         const currentLangText = slot.content?.[activeGlobalLang];
 
-        // Sincronizar con Penpot canvas sin borrar el texto cuando solo cambia el tamaño
+        // Sync with the Penpot canvas without erasing the text when only the size changes
         postToPlugin({
           type: 'update-node-text',
           nodeId: slot.id,
@@ -562,7 +562,7 @@ function renderSlotsEditor(): void {
     sizeDiv.appendChild(cqwSpan);
     toolsRow.appendChild(sizeDiv);
 
-    // En el idioma base, no mostramos un botón confuso de traducir a sí mismo
+    // In the base language, do not show a confusing button that translates into itself
     if (activeGlobalLang === currentBaseLang) {
       const sourceBadge = document.createElement('span');
       sourceBadge.className = 'badge-source-lang';
@@ -579,7 +579,7 @@ function renderSlotsEditor(): void {
       sourceBadge.title = `Base text extracted directly from Penpot (${currentBaseLang.toUpperCase()})`;
       toolsRow.appendChild(sourceBadge);
     } else {
-      // En idiomas destino adicionales, botón claro y direccional con icono SVG
+      // In additional target languages, show a clear, directional button with an SVG icon
       const btnTranslate = document.createElement('button');
       btnTranslate.type = 'button';
       btnTranslate.className = 'btn-translate-slot';
@@ -646,7 +646,7 @@ function renderSlotsEditor(): void {
 }
 
 /**
- * Guarda la configuración actual en la metadata de Penpot.
+ * Saves the current configuration in the Penpot metadata.
  */
 /** Sets a slot's font size for one language, in px and in the cqw the payload carries; returns the cqw. */
 function setSlotFontSize(slot: OimSlot, lang: string, pxVal: number): string {
@@ -683,7 +683,7 @@ function persistBoardConfig(): void {
 }
 
 /**
- * Inicia el flujo de empaquetado OIM PNG solicitando a Penpot la imagen de fondo limpia.
+ * Starts the OIM PNG packaging flow by asking Penpot for the clean background image.
  */
 async function executePackaging(): Promise<void> {
   const token = currentSession?.access_token;
@@ -712,8 +712,8 @@ async function executePackaging(): Promise<void> {
 }
 
 /**
- * Concluye el empaquetado una vez recibida la imagen de fondo limpia desde Penpot.
- * Incrusta las fuentes WOFF correspondientes según el estándar OIM.
+ * Finishes packaging once the clean background image has arrived from Penpot.
+ * Embeds the matching WOFF fonts per the OIM standard.
  */
 async function executeBackendPackaging(): Promise<void> {
   const token = currentSession?.access_token;
@@ -728,10 +728,10 @@ async function executeBackendPackaging(): Promise<void> {
   showStatus('Embedding fonts and packaging binary on the backend...', 'info');
 
   try {
-    // 1. Descargar e incrustar fuentes WOFF oficiales
+    // 1. Download and embed the official WOFF fonts
     const fonts = await syncEmbeddedFonts();
 
-    // 2. Construir payload limpio sanitizado
+    // 2. Build the clean, sanitized payload
     const payload = buildCleanOimPayload(allExtractedSlots, naturalWidth, naturalHeight, {
       oimId: currentOimId,
       creatorUserId: currentCreatorUserId || currentSession?.user?.id,
@@ -746,7 +746,7 @@ async function executeBackendPackaging(): Promise<void> {
     // 3. The player paints 2.0 only: build the 2.0 document here, with the embedded fonts, and sign it.
     const signedMetadata = toV2FromPayload(payload as any, fonts);
 
-    // 4. Inyectar chunk tEXt y firmar en el backend oficial
+    // 4. Inject the tEXt chunk and sign it on the official backend
     const effectiveFileName = currentOimId ? `${currentOimId}.png` : 'oim_export.png';
     const { blob, downloadFileName } = await packageOimBinary(
       baseImageBytes,
@@ -755,7 +755,7 @@ async function executeBackendPackaging(): Promise<void> {
       effectiveFileName
     );
 
-    // 5. Descargar el archivo binario generado
+    // 5. Download the generated binary file
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = objectUrl;
@@ -789,11 +789,11 @@ async function executeBackendPackaging(): Promise<void> {
 }
 
 /**
- * Escucha y despacha mensajes recibidos desde Penpot.
+ * Listens for and dispatches messages received from Penpot.
  */
 function setupPenpotMessageBus(): void {
   window.addEventListener('message', async (event: MessageEvent) => {
-    // Validación de fuente y origen defensiva contra ataques entre ventanas/iframes
+    // Defensive source and origin validation against cross-window/iframe attacks
     if (typeof parent !== 'undefined' && window !== parent && event.source !== parent) return;
     if (event.origin && event.origin !== 'null' && event.origin !== window.location.origin) {
       if (!ALLOWED_ORIGINS.includes(event.origin)) return;
@@ -811,7 +811,7 @@ function setupPenpotMessageBus(): void {
         }
         if (btnExtract) btnExtract.disabled = false;
 
-        // Auto-detectar idioma del diseño a partir de los textos de muestra en Penpot
+        // Auto-detect the design language from the sample texts in Penpot
         if (msg.sampleTexts && msg.sampleTexts.length > 0 && allExtractedSlots.length === 0) {
           const detected = detectLanguageFromTexts(msg.sampleTexts);
           if (selectBaseLang) {
@@ -851,7 +851,7 @@ function setupPenpotMessageBus(): void {
       currentImageHash = msg.image_hash;
       currentCreatorUserId = msg.creator_user_id || '';
       fontDescriptors = msg.font_descriptors || [];
-      cachedEmbeddedFonts = []; // Resetear caché para regenerar con las nuevas fuentes
+      cachedEmbeddedFonts = []; // Reset the cache to regenerate with the new fonts
       cachedFontIssues = [];
       fontsSynced = false;
       renderFontWarnings([]);
@@ -864,7 +864,7 @@ function setupPenpotMessageBus(): void {
       }
       activeGlobalLang = baseLang;
 
-      // Mostrar tarjetas del editor
+      // Show the editor cards
       if (slotsCard) slotsCard.classList.remove('hidden');
       if (packageCard) packageCard.classList.remove('hidden');
       if (detailsJson) detailsJson.classList.remove('hidden');
@@ -908,18 +908,18 @@ function setupPenpotMessageBus(): void {
     }
   });
 
-  // Notificar al plugin que la UI está lista
+  // Notify the plugin that the UI is ready
   postToPlugin({ type: 'ui-ready' });
 }
 
 /**
- * Inicializa todos los eventos y módulos de la interfaz.
+ * Initializes all UI events and modules.
  */
 function init(): void {
   setupAuth();
   setupPenpotMessageBus();
 
-  // Selector de idioma base
+  // Base language selector
   if (selectBaseLang) {
     selectBaseLang.addEventListener('change', () => {
       currentBaseLang = selectBaseLang.value || 'es';
@@ -927,7 +927,7 @@ function init(): void {
     });
   }
 
-  // Botón Extraer Geometría
+  // Extract Geometry button
   btnExtract.addEventListener('click', () => {
     btnExtract.disabled = true;
     showStatus('Extracting text layers from Penpot...', 'info');
@@ -937,7 +937,7 @@ function init(): void {
     });
   });
 
-  // Selector para añadir un nuevo idioma
+  // Selector to add a new language
   if (selectNewLang) {
     selectNewLang.addEventListener('change', () => {
       const code = selectNewLang.value;
@@ -958,7 +958,7 @@ function init(): void {
     });
   }
 
-  // Botón para traducir todo con IA (1 consumo de cuota)
+  // Button to translate everything with AI (1 quota unit)
   if (btnTranslateAll) {
     btnTranslateAll.addEventListener('click', async () => {
       const token = currentSession?.access_token;
@@ -998,7 +998,7 @@ function init(): void {
           if (trans) {
             if (!slot.content) slot.content = {};
             slot.content[activeGlobalLang] = trans;
-            // Sincronizar Penpot canvas
+            // Sync the Penpot canvas
             postToPlugin({
               type: 'update-node-text',
               nodeId: slot.id,
@@ -1030,23 +1030,23 @@ function init(): void {
     });
   }
 
-  // Parámetros de empaquetado
+  // Packaging parameters
   if (selectReedit) {
     selectReedit.addEventListener('change', () => {
       triggerDebouncedCompile();
     });
   }
 
-  // Botón Empaquetar
+  // Package button
   btnPackage.addEventListener('click', () => {
     void executePackaging();
   });
 
-  // Inicializar opciones de idiomas a añadir
+  // Initialize the language options to add
   updateAddLanguageDropdown();
 }
 
-// Arrancar cuando el DOM esté listo
+// Start when the DOM is ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {

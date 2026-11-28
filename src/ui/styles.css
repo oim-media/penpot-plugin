@@ -44,7 +44,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar estilizada */
+/* Styled scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -63,7 +63,7 @@ body {
   background: rgba(255, 255, 255, 0.22);
 }
 
-/* Cabecera OIM */
+/* OIM header */
 .app-header {
   display: flex;
   align-items: center;
@@ -127,7 +127,7 @@ body {
   white-space: nowrap;
 }
 
-/* Superficies y Tarjetas (better-ui radios concéntricos: 8px contenedor, 6px internos) */
+/* Surfaces and Cards (better-ui concentric radii: 8px container, 6px inner) */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -164,7 +164,7 @@ body {
   color: var(--text-muted);
 }
 
-/* Botones: Sistema de Diseño OIM y better-ui */
+/* Buttons: OIM Design System and better-ui */
 button {
   font-family: inherit;
   font-size: 12px;
@@ -286,7 +286,7 @@ button {
   width: 100%;
 }
 
-/* Campos de formulario e inputs */
+/* Form fields and inputs */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -334,7 +334,7 @@ textarea {
   min-height: 48px;
 }
 
-/* Checkbox estilizado */
+/* Styled checkbox */
 .checkbox-row {
   display: flex;
   align-items: center;
@@ -373,7 +373,7 @@ textarea {
   transform: rotate(-45deg) translate(1px, -1px);
 }
 
-/* Separador "o" */
+/* "or" divider */
 .divider {
   display: flex;
   align-items: center;
@@ -392,7 +392,7 @@ textarea {
   background: var(--border);
 }
 
-/* Estado de selección */
+/* Selection state */
 .selection-info {
   display: flex;
   align-items: center;
@@ -421,7 +421,7 @@ textarea {
   outline: 3px solid var(--green-soft);
 }
 
-/* Contenedor de barra de idiomas y pestañas */
+/* Language bar and tabs container */
 .lang-bar-container {
   display: flex;
   align-items: center;
@@ -514,7 +514,7 @@ select option:disabled {
   opacity: 0.75;
 }
 
-/* Banner de traducción masiva con IA */
+/* Bulk AI translation banner */
 .translate-all-box {
   display: flex;
   align-items: center;
@@ -544,7 +544,7 @@ select option:disabled {
   color: var(--text-muted);
 }
 
-/* Indicador de idioma original en slots */
+/* Original-language indicator in slots */
 .badge-source-lang {
   font-size: 10px;
   color: var(--text-muted);
@@ -646,7 +646,7 @@ select option:disabled {
   }
 }
 
-/* Editor de Slots */
+/* Slot editor */
 .slots-list {
   display: flex;
   flex-direction: column;
@@ -764,7 +764,7 @@ select option:disabled {
   gap: 4px;
 }
 
-/* Visor JSON colapsable */
+/* Collapsible JSON viewer */
 details {
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -807,7 +807,7 @@ details[open] summary {
   white-space: pre;
 }
 
-/* Avisos de fuentes y licencia */
+/* Font and licence notices */
 .font-warnings-box {
   display: flex;
   align-items: flex-start;

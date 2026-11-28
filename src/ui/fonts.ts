@@ -35,10 +35,10 @@ export type FontLicenseVerdict =
         | 'bitmap-only-license';
     };
 
-/** Regex canónico del contrato OIM para nombres de fuentes incrustadas */
+/** Canonical regex from the OIM contract for embedded font names */
 export const EMBEDDED_FONT_NAME = /^oim-[0-9a-f]{8}-[A-Za-z0-9 ]{1,64}$/;
 
-/** Límite de bytes por variante decodificada según contrato OIM (400 KB) */
+/** Byte limit per decoded variant, per the OIM contract (400 KB) */
 export const EMBEDDED_FONT_MAX_BYTES = 400 * 1024;
 
 const MAGIC = {
@@ -47,7 +47,7 @@ const MAGIC = {
 } as const;
 
 /**
- * Detecta el formato de fuente ('woff' | 'woff2') a partir de los primeros 4 bytes mágicos.
+ * Detects the font format ('woff' | 'woff2') from the first 4 magic bytes.
  */
 export function detectFontFormat(bytes: Uint8Array): 'woff' | 'woff2' | null {
   if (!bytes || bytes.length < 4) return null;
@@ -58,7 +58,7 @@ export function detectFontFormat(bytes: Uint8Array): 'woff' | 'woff2' | null {
 }
 
 /**
- * Valida los primeros 4 bytes mágicos del archivo WOFF/WOFF2.
+ * Validates the first 4 magic bytes of the WOFF/WOFF2 file.
  */
 export function validateFontMagic(bytes: Uint8Array, format: 'woff' | 'woff2'): boolean {
   if (!bytes || bytes.length < 4) return false;
@@ -81,12 +81,12 @@ async function inflateZlib(compressed: Uint8Array): Promise<Uint8Array | null> {
 }
 
 /**
- * Inspecciona el campo `fsType` de la tabla `OS/2` dentro de un archivo WOFF 1
- * siguiendo las reglas de licencia de `@oim-media/core`:
- * - Bit 1 (`0x0002`): incrustación restringida (prohibida)
- * - Bit 2 (`0x0004`): solo vista previa/impresión (OIM requiere editable/instalable)
- * - Bit 3 (`0x0008`) o `0x0000`: incrustación permitida
- * - Bit 8 (`0x0100`): sin subconjuntos / Bit 9 (`0x0200`): solo mapa de bits
+ * Inspects the `fsType` field of the `OS/2` table in a WOFF 1 file,
+ * following the licence rules of `@oim-media/core`:
+ * - Bit 1 (`0x0002`): restricted embedding (forbidden)
+ * - Bit 2 (`0x0004`): preview/print only (OIM requires editable/installable)
+ * - Bit 3 (`0x0008`) or `0x0000`: embedding allowed
+ * - Bit 8 (`0x0100`): no subsetting / Bit 9 (`0x0200`): bitmap only
  */
 export async function checkWoffEmbeddingPermission(bytes: Uint8Array): Promise<FontLicenseVerdict> {
   if (!bytes || bytes.length < 44) return { ok: true };
@@ -128,7 +128,7 @@ export async function checkWoffEmbeddingPermission(bytes: Uint8Array): Promise<F
 }
 
 /**
- * Convierte un Uint8Array o ArrayBuffer en string Base64 en entorno web / worker.
+ * Converts a Uint8Array or ArrayBuffer to a Base64 string in a web / worker environment.
  */
 export function bytesToBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -140,7 +140,7 @@ export function bytesToBase64(bytes: Uint8Array): string {
 }
 
 /**
- * Calcula el hash SHA-256 en formato hexadecimal de un buffer de bytes.
+ * Computes the hexadecimal SHA-256 hash of a byte buffer.
  */
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   if (typeof crypto !== 'undefined' && crypto.subtle) {
@@ -149,7 +149,7 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
   }
-  // Fallback simple determinista para tests donde crypto.subtle no esté simulado
+  // Simple deterministic fallback for tests where crypto.subtle is not mocked
   let hash = 0;
   for (let i = 0; i < bytes.length; i++) {
     hash = (hash * 31 + bytes[i]) >>> 0;
@@ -158,7 +158,7 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 /**
- * Genera el identificador canónico de fuente OIM (`oim-${hash8}-${family}`).
+ * Builds the canonical OIM font identifier (`oim-${hash8}-${family}`).
  */
 export function embeddedFontName(family: string, hashHex: string): string {
   const cleanFamily = family.replace(/[^A-Za-z0-9 ]/g, '').trim() || 'CustomFont';
@@ -166,8 +166,8 @@ export function embeddedFontName(family: string, hashHex: string): string {
 }
 
 /**
- * Descarga cada fuente descrita, valida su integridad y licencia (`OS/2.fsType`),
- * y devuelve tanto las fuentes listas para incrustar como los avisos para el usuario.
+ * Downloads each described font, validates its integrity and licence (`OS/2.fsType`),
+ * and returns the fonts ready to embed plus the warnings for the user.
  */
 export async function fetchAndEmbedFontsWithReport(
   descriptors: EmbeddedFontDescriptor[],
@@ -182,7 +182,7 @@ export async function fetchAndEmbedFontsWithReport(
   }
 
   const recordIssue = (family: string, url: string, reason: FontWarningReason) => {
-    // Evitar avisos duplicados si el mismo archivo de fuente tiene alias (p.ej. 'Source Sans Pro' y 'sourcesanspro')
+    // Avoid duplicate warnings when the same font file has aliases (e.g. 'Source Sans Pro' and 'sourcesanspro')
     const key = `${url}::${reason}`;
     if (seenIssueUrls.has(key)) return;
     seenIssueUrls.add(key);
@@ -198,23 +198,23 @@ export async function fetchAndEmbedFontsWithReport(
       let arrayBuffer: ArrayBuffer | null = null;
       let effectiveFormat: 'woff' | 'woff2' = desc.format;
 
-      // 0. Bytes ya descargados por el código del plugin (mismo origen que Penpot)
+      // 0. Bytes already downloaded by the plugin code (same origin as Penpot)
       if (desc.bytes && desc.bytes.length > 0) {
         const src = desc.bytes;
         arrayBuffer = src.buffer.slice(src.byteOffset, src.byteOffset + src.byteLength) as ArrayBuffer;
       }
 
-      // 1. Intento directo desde la URL proporcionada por Penpot
+      // 1. Try the URL provided by Penpot directly
       if (!arrayBuffer) try {
         const res = await fetchFn(desc.url);
         if (res.ok) {
           arrayBuffer = await res.arrayBuffer();
         }
       } catch {
-        // En iframe de Penpot, design.penpot.app puede bloquear CORS para peticiones cross-origin
+        // In the Penpot iframe, design.penpot.app may block cross-origin requests with CORS
       }
 
-      // 2. Fallback a Google Fonts CDN con CORS habilitado (Access-Control-Allow-Origin: *)
+      // 2. Fall back to the Google Fonts CDN, which has CORS enabled (Access-Control-Allow-Origin: *)
       if (!arrayBuffer) {
         try {
           const familyVariants = [
@@ -237,7 +237,7 @@ export async function fetchAndEmbedFontsWithReport(
                 if (!cssRes.ok) continue;
                 const cssText = await cssRes.text();
 
-                // Priorizar el bloque /* latin */ para incluir el juego de caracteres de idiomas occidentales
+                // Prefer the /* latin */ block to cover Western-language characters
                 let fontUrlMatch = cssText.match(/\/\*\s*latin\s*\*\/[\s\S]*?@font-face\s*\{[^}]*url\(['"]?([^'"\)\s]+)['"]?\)/i);
                 if (!fontUrlMatch) {
                   fontUrlMatch = cssText.match(/url\(['"]?([^'"\)\s]+)['"]?\)/i);
@@ -300,8 +300,8 @@ export async function fetchAndEmbedFontsWithReport(
         data: base64Data,
       });
 
-      // Si la familia es un nombre humano o slug conocido, registrar alias para que coincida
-      // tanto si el slot tiene 'Source Sans Pro' como 'sourcesanspro'
+      // If the family is a readable name or a known slug, register aliases so it matches
+      // whether the slot has 'Source Sans Pro' or 'sourcesanspro'
       const alias = desc.family === 'Source Sans Pro'
         ? 'sourcesanspro'
         : desc.family === 'sourcesanspro'

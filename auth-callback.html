@@ -21,7 +21,7 @@
   </style>
   <script>
     (function() {
-      // Extrae tokens de la URL hash (Supabase OAuth devuelve fragmento #access_token=...&refresh_token=...)
+      // Extracts tokens from the URL hash (Supabase OAuth returns the fragment #access_token=...&refresh_token=...)
       var hash = window.location.hash || '';
       var query = window.location.search || '';
       var raw = hash.includes('access_token') ? hash.substring(hash.indexOf('access_token')) :

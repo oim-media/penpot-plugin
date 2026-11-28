@@ -14,10 +14,10 @@ const penpotDir = resolve(distDir, 'penpot');
 
 mkdirSync(penpotDir, { recursive: true });
 
-// Raíz del paquete (dev server en :5190)
+// Package root (dev server on :5190)
 copyFileSync(resolve(distDir, 'plugin.js'), resolve(root, 'plugin.js'));
 
-// Paquete estático bajo /penpot/* para Cloudflare Pages (plugins.oim.media/penpot/manifest.json)
+// Static package under /penpot/* for Cloudflare Pages (plugins.oim.media/penpot/manifest.json)
 copyFileSync(resolve(root, 'manifest.json'), resolve(penpotDir, 'manifest.json'));
 copyFileSync(resolve(root, 'icon.svg'), resolve(penpotDir, 'icon.svg'));
 copyFileSync(resolve(root, 'auth-callback.html'), resolve(penpotDir, 'auth-callback.html'));
@@ -25,7 +25,7 @@ copyFileSync(resolve(distDir, 'index.html'), resolve(penpotDir, 'index.html'));
 copyFileSync(resolve(distDir, 'plugin.js'), resolve(penpotDir, 'plugin.js'));
 copyFileSync(resolve(root, 'public', '_headers'), resolve(distDir, '_headers'));
 
-// Retirar copias duplicadas en la raíz de dist/ y dejar una página mínima sin formularios
+// Remove duplicate copies at the root of dist/ and leave a minimal page without forms
 rmSync(resolve(distDir, 'plugin.js'), { force: true });
 writeFileSync(
   resolve(distDir, 'index.html'),

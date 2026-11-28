@@ -38,7 +38,7 @@ export function getLanguageName(code: string): string {
 }
 
 /**
- * Retorna los idiomas disponibles para agregar, excluyendo el idioma base y los que ya están activos.
+ * Returns the languages available to add, excluding the base language and the active ones.
  */
 export function getAvailableLanguages(baseLang: string, activeLangs: string[]): SupportedLanguage[] {
   const normalizedBase = (baseLang || '').toLowerCase().trim();
@@ -81,8 +81,8 @@ const DE_WORDS = new Set([
 ]);
 
 /**
- * Detecta de forma heurística el idioma predominante a partir de un listado de textos.
- * Por defecto devuelve 'es' si no hay suficiente evidencia para otro idioma.
+ * Heuristically detects the predominant language of a list of texts.
+ * Returns 'es' by default when there is not enough evidence for another language.
  */
 export function detectLanguageFromTexts(texts: string[]): string {
   if (!texts || texts.length === 0) return 'es';
@@ -90,7 +90,7 @@ export function detectLanguageFromTexts(texts: string[]): string {
   const fullText = texts.join(' ').trim();
   if (!fullText) return 'es';
 
-  // Detección de caracteres CJK
+  // CJK character detection
   if (/[\u3040-\u309F\u30A0-\u30FF]/.test(fullText)) {
     return 'ja';
   }
@@ -98,7 +98,7 @@ export function detectLanguageFromTexts(texts: string[]): string {
     return 'zh';
   }
 
-  // Tokenizar palabras en caracteres latinos
+  // Tokenize words in Latin characters
   const words = fullText
     .toLowerCase()
     .normalize('NFD')

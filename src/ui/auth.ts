@@ -12,8 +12,8 @@ import {
 } from '@supabase/supabase-js';
 
 /**
- * Orígenes autorizados para recibir credenciales OAuth mediante postMessage.
- * Protege contra token injection y Session Fixation.
+ * Origins allowed to send OAuth credentials through postMessage.
+ * Protects against token injection and session fixation.
  */
 export const ALLOWED_ORIGINS = [
   'https://design.penpot.app',
@@ -45,14 +45,14 @@ let currentSession: Session | null = null;
 let activePopup: Window | null = null;
 
 /**
- * Obtiene el cliente Supabase activo o null si no se ha inicializado.
+ * Returns the active Supabase client, or null if it has not been initialized.
  */
 export function getSupabaseClient(): SupabaseClient | null {
   return supabaseInstance;
 }
 
 /**
- * Inicializa el cliente Supabase y registra el observador de cambios de sesión.
+ * Initializes the Supabase client and registers the session-change observer.
  */
 export function initSupabaseAuth(
   callbacks: AuthCallbacks,
@@ -98,8 +98,8 @@ export function initSupabaseAuth(
 }
 
 /**
- * Abre un popup de autenticación centrado y escucha la sesión devuelta por postMessage
- * validando tanto `event.source` como `ALLOWED_ORIGINS`.
+ * Opens a centered authentication popup and listens for the session sent back by postMessage,
+ * validating both `event.source` and `ALLOWED_ORIGINS`.
  */
 function openAuthPopup(
   targetUrl: string,
@@ -195,8 +195,8 @@ function openAuthPopup(
 }
 
 /**
- * Delega el inicio de sesión con correo y contraseña al portal oficial de OIM (`oim.media/#/auth`),
- * heredando Cloudflare Turnstile, políticas, verificación de edad y modo solo-invitación.
+ * Delegates email and password sign-in to the official OIM portal (`oim.media/#/auth`),
+ * which brings Cloudflare Turnstile, policies, age verification and invite-only mode.
  */
 export function signInWithOimPopup(
   callbacks?: OAuthCallbacks,
@@ -209,8 +209,8 @@ export function signInWithOimPopup(
 }
 
 /**
- * Inicia el flujo de autenticación con Google vía ventana emergente (popup)
- * para evitar bloqueos de iframes de terceros en Penpot.
+ * Starts the Google authentication flow in a popup window
+ * to avoid third-party iframe blocking in Penpot.
  */
 export async function signInWithGoogleOAuth(callbacks?: OAuthCallbacks): Promise<void> {
   if (!supabaseInstance) {
@@ -219,7 +219,7 @@ export async function signInWithGoogleOAuth(callbacks?: OAuthCallbacks): Promise
   }
 
   try {
-    // En local se usa el callback directo en localhost:5190 para evitar dependencias de despliegue
+    // Locally, use the direct callback on localhost:5190 to avoid depending on a deployment
     const isLocal =
       typeof window !== 'undefined' &&
       typeof window.location !== 'undefined' &&
@@ -229,7 +229,7 @@ export async function signInWithGoogleOAuth(callbacks?: OAuthCallbacks): Promise
         ? `${window.location.origin}/auth-callback.html`
         : 'https://oim.media/auth-callback';
 
-    // skipBrowserRedirect: true devuelve la URL sin recargar el iframe del plugin
+    // skipBrowserRedirect: true returns the URL without reloading the plugin iframe
     const { data, error } = await supabaseInstance.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -250,7 +250,7 @@ export async function signInWithGoogleOAuth(callbacks?: OAuthCallbacks): Promise
 }
 
 /**
- * Cierra la sesión activa en Supabase.
+ * Signs out of the active Supabase session.
  */
 export async function signOut(): Promise<{ error: any }> {
   if (!supabaseInstance) {
@@ -263,7 +263,7 @@ export async function signOut(): Promise<{ error: any }> {
 }
 
 /**
- * Obtiene la sesión actual de forma asíncrona.
+ * Gets the current session asynchronously.
  */
 export async function getCurrentSession(): Promise<Session | null> {
   if (currentSession) return currentSession;
@@ -278,7 +278,7 @@ export async function getCurrentSession(): Promise<Session | null> {
 }
 
 /**
- * Extrae tokens de autenticación de una URL o fragmento hash de Supabase.
+ * Extracts authentication tokens from a Supabase URL or hash fragment.
  */
 export function parseAuthUrl(urlOrHash: string): { access_token: string; refresh_token: string } | null {
   if (!urlOrHash) return null;
@@ -295,7 +295,7 @@ export function parseAuthUrl(urlOrHash: string): { access_token: string; refresh
 }
 
 /**
- * Establece la sesión en Supabase a partir de tokens dados.
+ * Sets the Supabase session from the given tokens.
  */
 export async function setSessionFromTokens(tokens: {
   access_token: string;
@@ -313,6 +313,6 @@ export function _resetAuthStateForTesting(): void {
   supabaseInstance = null;
 }
 
-// Aliases para máxima compatibilidad con distintas convenciones de nombres
+// Aliases for compatibility with different naming conventions
 export const loginWithOim = signInWithOimPopup;
 export const loginWithGoogle = signInWithGoogleOAuth;
