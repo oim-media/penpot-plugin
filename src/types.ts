@@ -115,6 +115,8 @@ export interface OimSlot {
   raw_px: RawPxGeometry;
   debugProperties?: DebugProperties;
   isActive?: boolean;
+  /** «Translate all» skips it: brands, names, prices. Plugin only, never exported. */
+  noTranslate?: boolean;
   interaction?: Record<string, unknown>;
 }
 

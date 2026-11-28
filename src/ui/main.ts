@@ -30,6 +30,7 @@ import {
   convertPxToCqw,
   extractAllLanguages,
   addLanguageToAllSlots,
+  untranslatedItems,
 } from './slots';
 import { fetchAndEmbedFontsWithReport, type FontIssue } from './fonts';
 import { detectLanguageFromTexts, getLanguageName, getAvailableLanguages } from './lang';
@@ -454,9 +455,23 @@ function renderSlotsEditor(): void {
     badge.className = 'slot-badge';
     badge.textContent = 'TXT';
 
+    // «Translate all» skips a text marked here: brands, names, prices.
+    const keep = document.createElement('label');
+    keep.className = 'slot-no-translate';
+    keep.title = "Translate all leaves this text as it is";
+    const keepBox = document.createElement('input');
+    keepBox.type = 'checkbox';
+    keepBox.checked = !!slot.noTranslate;
+    keepBox.addEventListener('change', () => {
+      slot.noTranslate = keepBox.checked || undefined;
+      persistBoardConfig();
+    });
+    keep.append(keepBox, "Don't translate");
+
     titleDiv.appendChild(toggle);
     titleDiv.appendChild(nameSpan);
     titleDiv.appendChild(badge);
+    titleDiv.appendChild(keep);
 
     header.appendChild(titleDiv);
 
@@ -952,21 +967,16 @@ function init(): void {
         return;
       }
 
-      const activeSlots = allExtractedSlots.filter((s) => s.isActive !== false);
+      const activeSlots = allExtractedSlots.filter((s) => s.isActive !== false && !s.noTranslate);
       if (activeSlots.length === 0) {
         showStatus('There are no active slots to translate.', 'info');
         return;
       }
 
-      const items = activeSlots
-        .map((s) => ({
-          id: s.id,
-          text: s.content?.[currentBaseLang] || Object.values(s.content || {})[0] || '',
-        }))
-        .filter((item) => item.text.trim().length > 0);
+      const items = untranslatedItems(activeSlots, currentBaseLang, activeGlobalLang);
 
       if (items.length === 0) {
-        showStatus('There are no base texts to translate.', 'error');
+        showStatus(`Every text already has its own ${getLanguageName(activeGlobalLang)} translation.`, 'info');
         return;
       }
 
@@ -976,7 +986,7 @@ function init(): void {
       showStatus(`Translating ${items.length} slots with AI (${currentBaseLang.toUpperCase()} → ${activeGlobalLang.toUpperCase()})...`, 'info', 0);
 
       try {
-        const translatedMap = await translateMultipleSlots(
+        const { translated: translatedMap, failed } = await translateMultipleSlots(
           items,
           currentBaseLang,
           activeGlobalLang,
@@ -1000,7 +1010,17 @@ function init(): void {
         renderSlotsEditor();
         triggerDebouncedCompile();
         persistBoardConfig();
-        showStatus(`${translatedMap.size} slots translated to ${getLanguageName(activeGlobalLang)}!`, 'success');
+        if (failed.length) {
+          const nameOf = (id: string) => allExtractedSlots.find((s) => s.id === id)?.name || id;
+          showStatus(
+            `${translatedMap.size} translated to ${getLanguageName(activeGlobalLang)}. Not translated: ` +
+              failed.map((f) => `${nameOf(f.id)} (${f.reason})`).join('; '),
+            'error',
+            0
+          );
+        } else {
+          showStatus(`${translatedMap.size} slots translated to ${getLanguageName(activeGlobalLang)}!`, 'success');
+        }
       } catch (err: any) {
         showStatus(`Translation error: ${err?.message || String(err)}`, 'error');
       } finally {
