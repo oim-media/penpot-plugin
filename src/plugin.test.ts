@@ -167,6 +167,20 @@ describe('Penpot OIM Exporter Plugin Core (TypeScript)', () => {
     (globalThis as any).penpot = mockPenpot;
   });
 
+  it('keeps the subset that has the basic Latin letters, not the first one listed', () => {
+    const css = `
+      @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 600;
+        src: url(https://fonts.gstatic.com/dm-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+1E00-1E9F; }
+      @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 600;
+        src: url(https://fonts.gstatic.com/dm-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+    `;
+    const parsed = parseFontFaces(css);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0].url).toBe('https://fonts.gstatic.com/dm-latin.woff2');
+  });
+
   it('parses @font-face blocks into structured font descriptors', () => {
     const css = `
       @font-face {

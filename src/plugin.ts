@@ -153,6 +153,16 @@ export function resolveFontFamilyName(node: any): string {
   return 'Inter';
 }
 
+/** Whether an @font-face block's unicode-range includes `cp`; a block without one covers everything. */
+function coversCodePoint(block: string, cp: number): boolean {
+  const range = block.match(/unicode-range:\s*([^;]+)/i);
+  if (!range) return true;
+  return range[1].split(',').some((part) => {
+    const [lo, hi] = part.trim().replace(/^U\+/i, '').split('-').map((h) => parseInt(h.replace(/\?/g, '0'), 16));
+    return cp >= lo && cp <= (hi ?? lo);
+  });
+}
+
 /**
  * Parses the @font-face blocks returned by `penpot.generateFontFaces` and extracts their descriptors.
  */
@@ -184,11 +194,13 @@ export function parseFontFaces(css: string): EmbeddedFontDescriptor[] {
       const weight = weightMatch ? parseInt(weightMatch[1], 10) : 400;
       const format = (formatMatch ? formatMatch[1].toLowerCase() : 'woff') as 'woff' | 'woff2';
 
-      if (!descriptors.some((d) => d.family === family && d.weight === weight && d.style === style)) {
-        descriptors.push({ family, weight, style, format, url });
-      }
-      if (rawFamily !== family && !descriptors.some((d) => d.family === rawFamily && d.weight === weight && d.style === style)) {
-        descriptors.push({ family: rawFamily, weight, style, format, url });
+      // shortcut: one file per weight, so non-Latin scripts in other subsets are not embedded.
+      // Google Fonts lists latin-ext before latin: keep the subset with the basic Latin letters.
+      const hasBasicLatin = coversCodePoint(block, 0x61);
+      for (const fam of rawFamily !== family ? [family, rawFamily] : [family]) {
+        const i = descriptors.findIndex((d) => d.family === fam && d.weight === weight && d.style === style);
+        if (i === -1) descriptors.push({ family: fam, weight, style, format, url });
+        else if (hasBasicLatin) descriptors[i] = { ...descriptors[i], format, url };
       }
     }
   }
