@@ -106,6 +106,9 @@ export function hexToRgba(hex: string, opacity: number): string {
 }
 
 export function toColor(fill: any): string | null {
+  // shortcut: a gradient exports as its first stop; export the gradient when text fills support one.
+  const stop = fill?.fillColorGradient?.stops?.[0];
+  if (stop?.color) return toColor({ fillColor: stop.color, fillOpacity: stop.opacity });
   if (!fill || (!fill.fillColor && !fill.color)) return null;
   const color = fill.fillColor || fill.color;
   const op = fill.fillOpacity !== undefined && fill.fillOpacity !== null ? fill.fillOpacity : 1;
@@ -419,7 +422,7 @@ export async function exportSelection(
           ...(node.opacity !== null &&
           node.opacity !== undefined &&
           node.opacity !== 1
-            ? { opacity: node.opacity }
+            ? { opacity: node.opacity * 100 } // Penpot gives 0-1; the compile reads 0-100
             : {}),
           ...(node.rotation ? { rotation: node.rotation } : {}),
         },

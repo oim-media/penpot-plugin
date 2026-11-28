@@ -308,6 +308,18 @@ describe('Penpot OIM Exporter Plugin Core (TypeScript)', () => {
     expect(toColor({ fillColor: '#FF0000', fillOpacity: 0.8 })).toBe('rgba(255,0,0,0.800)');
     expect(toColor({ fillColor: '#00FF00', fillOpacity: 1 })).toBe('#00FF00');
     expect(toColor(null)).toBeNull();
+    // A gradient fill keeps its first stop instead of falling back to white.
+    expect(
+      toColor({ fillColorGradient: { stops: [{ color: '#F5F57A', opacity: 1, offset: 0 }, { color: '#2A546A', opacity: 1, offset: 1 }] } })
+    ).toBe('#F5F57A');
+  });
+
+  it('exports layer opacity on the 0-100 scale the compile reads', async () => {
+    mockTextNode.opacity = 0.8;
+    await exportSelection('es', 0);
+    await finishExportSelection();
+    const readyMsg = sentMessages.find((m) => m.type === 'export-ready') as any;
+    expect(readyMsg.slots[0].style.opacity).toBe(80);
   });
 
   it('correctly handles UI message routing', async () => {
