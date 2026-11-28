@@ -16,7 +16,7 @@ You need an OIM account at [oim.media](https://oim.media) to sign in and export.
 
 - Export the selected board as an `.oim` image.
 - Text layers become multilingual slots in 18 languages.
-- AI translation, using the quota of your OIM account.
+- Translate all texts in one step, using the AI quota of your OIM account. Mark a text **Don't translate** to keep it as is (brands, names, prices).
 - Fonts are embedded in the file.
 
 ## Development
