@@ -19,8 +19,8 @@ export const ALLOWED_ORIGINS = [
   'https://design.penpot.app',
   'https://oim.media',
   'https://plugins.oim.media',
-  'http://localhost:5173',
-  'http://localhost:5190',
+  // Local dev servers only: a production build must not accept a session from a page on localhost.
+  ...((import.meta as any).env?.DEV ? ['http://localhost:5173', 'http://localhost:5190'] : []),
 ];
 
 export interface SupabaseAuthConfig {
