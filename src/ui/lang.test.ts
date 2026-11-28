@@ -22,7 +22,7 @@ describe('Language Utilities (src/ui/lang.ts)', () => {
   });
 
   describe('detectLanguageFromTexts', () => {
-    it('debe detectar inglés ante textos reales en inglés como los de Josué', () => {
+    it('debe detectar inglés ante textos reales en inglés reales', () => {
       const texts = [
         'INTERACTIVE',
         'Reinventing Visual Media',
