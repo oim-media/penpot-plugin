@@ -870,3 +870,14 @@ details[open] summary {
 .hidden {
   display: none !important;
 }
+
+.slot-no-translate {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-muted, #888);
+  white-space: nowrap;
+  cursor: pointer;
+}

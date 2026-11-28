@@ -181,6 +181,7 @@ export function buildCleanOimPayload(
 
     // Eliminación estricta de propiedades internas y de depuración
     delete clone.isActive;
+    delete clone.noTranslate;
     delete clone.isSuggested;
     delete clone.name;
     delete clone.locked;
@@ -253,4 +254,21 @@ export function buildCleanOimPayload(
   };
 
   return payload as OimCompileRequest;
+}
+
+/**
+ * What «Translate all» sends: each text from the base language, unless it already has its own
+ * words in `target`. A copy of the base text counts as untranslated, so a hand-made translation
+ * is never overwritten.
+ */
+export function untranslatedItems(slots: OimSlot[], baseLang: string, target: string): Array<{ id: string; text: string }> {
+  const items: Array<{ id: string; text: string }> = [];
+  for (const s of slots) {
+    const text = s.content?.[baseLang] || Object.values(s.content || {})[0] || '';
+    if (!text.trim()) continue;
+    const own = (s.content?.[target] ?? '').trim();
+    if (own && own !== text.trim()) continue;
+    items.push({ id: s.id, text });
+  }
+  return items;
 }

@@ -153,7 +153,9 @@ export async function translateSlotText(
 }
 
 /**
- * Traduce múltiples textos consumiendo una sola unidad de cuota de IA para todo el lote.
+ * «Translate all»: every text in one request to the editor and one unit of AI quota. A text the
+ * editor could not translate (too long, say) comes back in `failed` with the reason, and keeps
+ * its words: it is never filled with the original text.
  */
 export async function translateMultipleSlots(
   items: Array<{ id: string; text: string }>,
@@ -161,28 +163,22 @@ export async function translateMultipleSlots(
   toLang: string,
   token: string,
   backendUrl?: string
-): Promise<Map<string, string>> {
-  const result = new Map<string, string>();
-  if (!items || items.length === 0) return result;
+): Promise<{ translated: Map<string, string>; failed: Array<{ id: string; reason: string }> }> {
+  const translated = new Map<string, string>();
+  const failed: Array<{ id: string; reason: string }> = [];
+  const pending = (items || []).filter((i) => i.text && i.text.trim());
+  if (pending.length === 0) return { translated, failed };
 
-  // 1. Consumir cuota de IA una sola vez para el lote
   await consumeAiQuota(token, backendUrl);
 
-  // 2. One at a time: the editor allows each user a few translations a minute.
-  for (const item of items) {
-    if (!item.text || !item.text.trim()) {
-      result.set(item.id, item.text);
-      continue;
-    }
-    try {
-      result.set(item.id, await editorTranslate(item.text, fromLang, toLang, token));
-    } catch {
-      // Keep the original when one text fails; the rest still translate.
-      result.set(item.id, item.text);
-    }
-  }
-
-  return result;
+  const data = await postTranslate({ items: pending.map((i) => ({ text: i.text })), ...langs(fromLang, toLang) }, token);
+  const results: any[] = Array.isArray(data?.results) ? data.results : [];
+  pending.forEach((item, i) => {
+    const r = results[i];
+    if (typeof r?.translatedText === 'string' && r.translatedText) translated.set(item.id, r.translatedText);
+    else failed.push({ id: item.id, reason: String(r?.error || 'Not translated.') });
+  });
+  return { translated, failed };
 }
 
 /** The editor's translator: same model, checks and per-user limit as OIM Studio. */
@@ -190,17 +186,18 @@ export const TRANSLATE_URL = 'https://studio.oim.media/api/translate';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Translates through the editor, waiting out its per-minute limit (twice at most). */
-export async function editorTranslate(text: string, fromLang: string, toLang: string, token: string): Promise<string> {
+const langs = (fromLang: string, toLang: string) => ({
+  targetLang: toLang.toLowerCase(),
+  sourceLang: fromLang === 'auto' ? 'auto' : fromLang.toLowerCase(),
+});
+
+/** Posts to the editor's translator, waiting out its per-minute limit (twice at most). */
+async function postTranslate(body: Record<string, unknown>, token: string): Promise<any> {
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(TRANSLATE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token.trim()}` },
-      body: JSON.stringify({
-        text,
-        targetLang: toLang.toLowerCase(),
-        sourceLang: fromLang === 'auto' ? 'auto' : fromLang.toLowerCase(),
-      }),
+      body: JSON.stringify(body),
     });
     if (response.status === 429 && attempt < 2) {
       await sleep((Number(response.headers.get('Retry-After')) || 60) * 1000);
@@ -210,9 +207,21 @@ export async function editorTranslate(text: string, fromLang: string, toLang: st
       throw new Error('Session expired. Sign in to OIM again.');
     }
     if (!response.ok) {
-      throw new Error(`Translation failed (${response.status}).`);
+      let reason = `Translation failed (${response.status}).`;
+      try {
+        const data = await response.json();
+        if (data?.error) reason = String(data.error);
+      } catch {
+        // Not JSON: keep the generic reason.
+      }
+      throw new Error(reason);
     }
-    const data = await response.json();
-    return typeof data?.translatedText === 'string' && data.translatedText ? data.translatedText : text;
+    return response.json();
   }
+}
+
+/** Translates one text through the editor. */
+export async function editorTranslate(text: string, fromLang: string, toLang: string, token: string): Promise<string> {
+  const data = await postTranslate({ text, ...langs(fromLang, toLang) }, token);
+  return typeof data?.translatedText === 'string' && data.translatedText ? data.translatedText : text;
 }

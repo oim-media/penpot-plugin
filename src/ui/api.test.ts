@@ -227,36 +227,25 @@ describe('OIM API Client (src/ui/api.ts)', () => {
   });
 
   describe('translateMultipleSlots', () => {
-    it('debe consumir cuota 1 sola vez y traducir todos los textos del lote', async () => {
+    it('sends every text in one request and reports the ones the editor could not translate', async () => {
       globalThis.fetch = vi.fn()
-        // 1. Cuota
+        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ allowed: true }) })
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
-          json: async () => ({ allowed: true, remaining: 10, plan: 'Pro', maxQuota: 50 }),
-        })
-        // 2. Traducción 1
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          json: async () => ({ translatedText: 'Hello' }),
-        })
-        // 3. Traducción 2
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          json: async () => ({ translatedText: 'World' }),
+          json: async () => ({
+            results: [{ translatedText: 'Hello' }, { error: 'Too long', code: 'OIM_E_TRANSLATE_TOO_LONG' }],
+          }),
         });
-
-      const items = [
-        { id: 'slot-1', text: 'Hola' },
-        { id: 'slot-2', text: 'Mundo' },
-      ];
-
-      const res = await translateMultipleSlots(items, 'es', 'en', 'valid-token');
-      expect(res.get('slot-1')).toBe('Hello');
-      expect(res.get('slot-2')).toBe('World');
-      expect(globalThis.fetch).toHaveBeenCalledTimes(3);
+      const res = await translateMultipleSlots(
+        [{ id: 'a', text: 'Hola' }, { id: 'b', text: 'x'.repeat(5000) }, { id: 'c', text: ' ' }],
+        'es', 'en', 't'
+      );
+      expect(res.translated.get('a')).toBe('Hello');
+      expect(res.translated.has('b')).toBe(false);
+      expect(res.failed).toEqual([{ id: 'b', reason: 'Too long' }]);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+      expect(JSON.parse((globalThis.fetch as any).mock.calls[1][1].body).items).toHaveLength(2);
     });
 
     it('waits out the per-minute limit of the editor and retries', async () => {
@@ -264,10 +253,10 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       globalThis.fetch = vi.fn()
         .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ allowed: true }) })
         .mockResolvedValueOnce({ ok: false, status: 429, headers: { get: () => '5' } })
-        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ translatedText: 'Hello' }) });
+        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ results: [{ translatedText: 'Hello' }] }) });
       const pending = translateMultipleSlots([{ id: 'a', text: 'Hola' }], 'es', 'en', 't');
       await vi.advanceTimersByTimeAsync(5000);
-      expect((await pending).get('a')).toBe('Hello');
+      expect((await pending).translated.get('a')).toBe('Hello');
       vi.useRealTimers();
     });
   });

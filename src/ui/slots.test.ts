@@ -349,3 +349,15 @@ describe('re-edit level', () => {
     expect((buildCleanOimPayload([], 100, 100, {}) as any).reedit).toBe('author_only');
   });
 });
+
+describe('untranslatedItems', () => {
+  it('skips own translations but resends a copy of the base text or an empty one', async () => {
+    const { untranslatedItems } = await import('./slots');
+    const slot = (id: string, content: Record<string, string>) => ({ id, content }) as any;
+    const items = untranslatedItems(
+      [slot('a', { en: 'Hello' }), slot('b', { en: 'Hello', es: 'Hola' }), slot('c', { en: 'Ada', es: 'Ada' }), slot('d', { en: ' ' })],
+      'en', 'es'
+    );
+    expect(items.map((i) => i.id)).toEqual(['a', 'c']);
+  });
+});
