@@ -1,6 +1,6 @@
 # plugins.oim.media — Cloudflare Pages headers for OIM Penpot plugin
-# IMPORTANTE: Cloudflare Pages concatena valores de reglas superpuestas.
-# Cada cabecera aparece UNA sola vez para su alcance exacto.
+# IMPORTANT: Cloudflare Pages concatenates values from overlapping rules.
+# Each header appears exactly ONCE for its exact scope.
 
 /*
   X-Content-Type-Options: nosniff

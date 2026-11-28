@@ -1,16 +1,43 @@
-# @oim/plugin-penpot
+# OIM for Penpot
 
-Plugin exportador de **Penpot** a archivos interactivos `.oim.png` (y prototipos `.ovm`) del ecosistema OIM. Es el único plugin de diseño disponible actualmente (los conectores de Figma y Framer aún no están disponibles).
+Export Penpot designs as interactive, multilingual `.oim` images.
 
-## Requisitos
+## Install
 
-- Node.js y **pnpm** exclusivamente.
+In Penpot, open **Plugins → Install with URL** (or press `Ctrl+Alt+P`) and enter:
 
-## Comandos
+```
+https://plugins.oim.media/penpot/manifest.json
+```
+
+You need an OIM account at [oim.media](https://oim.media) to sign in and export.
+
+## Features
+
+- Export the selected board as an `.oim` image.
+- Text layers become multilingual slots in 18 languages.
+- AI translation, using the quota of your OIM account.
+- Fonts are embedded in the file.
+
+## Development
+
+Requires Node.js and [pnpm](https://pnpm.io) (npm and yarn are not supported).
 
 ```bash
-pnpm --filter @oim/plugin-penpot dev        # Servidor local en el puerto 5190
-pnpm --filter @oim/plugin-penpot build      # tsc --noEmit + build UI/plugin + prepare-pages
-pnpm --filter @oim/plugin-penpot typecheck  # tsc --noEmit
-pnpm --filter @oim/plugin-penpot test       # Vitest
+pnpm install
+cp .env.example .env   # Supabase and OIM backend settings
+pnpm dev               # dev server on http://localhost:5190
+pnpm test
+pnpm build
 ```
+
+The variables in `.env.example` point the plugin to the OIM backend and sign-in service.
+
+## Links
+
+- [oim.media](https://oim.media)
+- [oim-media/oim-open](https://github.com/oim-media/oim-open): the `.oim` format, player and spec
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

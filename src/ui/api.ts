@@ -11,18 +11,18 @@ import {
 } from '@oim-media/core/api';
 
 /**
- * URL base por defecto del backend OIM.
- * En Vite import.meta.env.VITE_BACKEND_URL permite sobreescrituras en desarrollo/staging,
- * pero nunca cae en localhost por defecto en producción.
+ * Default base URL of the OIM backend.
+ * In Vite, import.meta.env.VITE_BACKEND_URL allows overrides in development/staging,
+ * but production never falls back to localhost.
  */
 const DEFAULT_BACKEND_URL = resolveBackendUrl(
   typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_BACKEND_URL : undefined
 );
 
 /**
- * Envía la imagen de fondo limpia junto a los metadatos compilados y firmados al backend
- * oficial para inyectar el chunk tEXt (clave OIM_Data, zlib raw deflate) y generar el
- * binario .oim.png definitivo.
+ * Sends the clean background image with the compiled, signed metadata to the official
+ * backend, which injects the tEXt chunk (key OIM_Data, zlib raw deflate) and builds the
+ * final .oim.png binary.
  */
 export async function packageOimBinary(
   imageBytes: Uint8Array | number[],
@@ -63,7 +63,7 @@ export async function packageOimBinary(
         const text = await response.text();
         if (text) errorDetail = text;
       } catch {
-        // Ignorar fallo al leer cuerpo
+        // Ignore a failure to read the body
       }
     }
     throw new Error(`Error packaging OIM binary (${response.status}): ${errorDetail}`);
@@ -86,8 +86,8 @@ export interface AiQuotaResult {
 }
 
 /**
- * Consume una unidad de la cuota de IA del usuario en el backend oficial OIM (/v1/ai/quota).
- * Lanza un error si la cuota está agotada o el usuario no está autenticado.
+ * Consumes one unit of the user's AI quota on the official OIM backend (/v1/ai/quota).
+ * Throws if the quota is exhausted or the user is not signed in.
  */
 export async function consumeAiQuota(token: string, backendUrl?: string): Promise<AiQuotaResult> {
   if (!token || !token.trim()) {
@@ -114,7 +114,7 @@ export async function consumeAiQuota(token: string, backendUrl?: string): Promis
       const errJson = await response.json();
       errorDetail = errJson.error || errJson.detail || errorDetail;
     } catch {
-      // Ignorar fallo al leer JSON
+      // Ignore a failure to read the JSON
     }
     throw new Error(`Error checking AI quota (${response.status}): ${errorDetail}`);
   }
@@ -129,8 +129,8 @@ export async function consumeAiQuota(token: string, backendUrl?: string): Promis
 }
 
 /**
- * Traduce el texto de un slot consumiendo la cuota de IA del usuario autenticado
- * al igual que las demás herramientas del ecosistema OIM.
+ * Translates a slot's text, consuming the signed-in user's AI quota,
+ * like the other OIM tools.
  */
 export async function translateSlotText(
   text: string,
@@ -146,7 +146,7 @@ export async function translateSlotText(
     throw new Error('Authentication required: you must sign in to OIM to translate.');
   }
 
-  // 1. Consumir y validar cuota de IA del usuario en el backend
+  // 1. Consume and validate the user's AI quota on the backend
   await consumeAiQuota(token, backendUrl);
 
   return editorTranslate(text, fromLang, toLang, token);

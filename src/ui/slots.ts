@@ -8,8 +8,8 @@ import type { OimCompileRequest } from '@oim-media/core/api';
 import type { CleanPayloadConfig, OimSlot } from '../types';
 
 /**
- * Convierte un valor en píxeles a unidades adaptativas cqw relativas al ancho del lienzo.
- * Devuelve el valor con hasta 4 decimales seguido de "cqw" (ej. "3.5cqw").
+ * Converts a pixel value to adaptive cqw units relative to the canvas width.
+ * Returns the value with up to 4 decimals followed by "cqw" (e.g. "3.5cqw").
  */
 export function convertPxToCqw(px: number, canvasWidth: number): string {
   if (!canvasWidth || isNaN(canvasWidth) || canvasWidth <= 0 || isNaN(px)) {
@@ -20,7 +20,7 @@ export function convertPxToCqw(px: number, canvasWidth: number): string {
 }
 
 /**
- * Convierte un valor en unidades cqw (ej. "3.5cqw") o porcentaje a píxeles redondeados.
+ * Converts a value in cqw units (e.g. "3.5cqw") or a percentage to rounded pixels.
  */
 export function convertCqwToPx(
   cqw: string | undefined,
@@ -37,7 +37,7 @@ export function convertCqwToPx(
 }
 
 /**
- * Extrae el conjunto ordenado de códigos de idioma existentes en los slots (preservando el orden de definición).
+ * Extracts the ordered set of language codes present in the slots (keeping definition order).
  */
 export function extractAllLanguages(slots: OimSlot[]): string[] {
   const languages = new Set<string>();
@@ -55,8 +55,8 @@ export function extractAllLanguages(slots: OimSlot[]): string[] {
 }
 
 /**
- * Añade un código de idioma a todos los slots, inicializando el contenido vacío
- * y las métricas de tamaño de fuente copiadas del idioma primario.
+ * Adds a language code to all slots, initializing empty content
+ * and copying the font size metrics from the primary language.
  */
 export function addLanguageToAllSlots(
   slots: OimSlot[],
@@ -114,7 +114,7 @@ export function addLanguageToAllSlots(
 }
 
 /**
- * Elimina un idioma y sus overrides de tamaño de fuente de un slot individual.
+ * Removes a language and its font size overrides from a single slot.
  */
 export function removeLanguageFromSlot(slot: OimSlot, langCode: string): void {
   const code = langCode ? langCode.trim().toLowerCase() : '';
@@ -136,9 +136,9 @@ export function removeLanguageFromSlot(slot: OimSlot, langCode: string): void {
 }
 
 /**
- * Construye el payload limpio y sanitizado previo al compilado local (Format 2.0) y empaquetado (`/v1/oim/package`).
- * Filtra únicamente slots activos, elimina propiedades internas de depuración,
- * preserva textos multilingües y adjunta fuentes incrustadas conformes al esquema oficial.
+ * Builds the clean, sanitized payload before the local compile (Format 2.0) and packaging (`/v1/oim/package`).
+ * Keeps only active slots, removes internal debug properties,
+ * keeps the multilingual texts and attaches embedded fonts that match the official schema.
  */
 export function buildCleanOimPayload(
   slots: OimSlot[],
@@ -146,10 +146,10 @@ export function buildCleanOimPayload(
   naturalHeight: number,
   config: CleanPayloadConfig = {}
 ): OimCompileRequest {
-  // 1. Filtrar únicamente slots activos (isActive !== false)
+  // 1. Keep only active slots (isActive !== false)
   const activeSlots = slots.filter((s) => s.isActive !== false);
 
-  // 2. Extraer todos los idiomas activos presentes en el documento
+  // 2. Collect all active languages present in the document
   const activeLangsSet = new Set<string>();
   for (const slot of activeSlots) {
     if (slot.content) {
@@ -175,11 +175,11 @@ export function buildCleanOimPayload(
     activeLangsSet.add('es');
   }
 
-  // 3. Procesar y sanitizar cada slot de texto
+  // 3. Process and sanitize each text slot
   const slots_raw = activeSlots.map((s) => {
     const clone: Record<string, any> = JSON.parse(JSON.stringify(s));
 
-    // Eliminación estricta de propiedades internas y de depuración
+    // Strictly remove internal and debug properties
     delete clone.isActive;
     delete clone.noTranslate;
     delete clone.isSuggested;
@@ -187,7 +187,7 @@ export function buildCleanOimPayload(
     delete clone.locked;
     delete clone.debugProperties;
 
-    // Sanitizar traducciones vacías
+    // Sanitize empty translations
     const filteredContent: Record<string, string> = {};
     if (clone.content && typeof clone.content === 'object') {
       for (const [lang, val] of Object.entries(clone.content)) {

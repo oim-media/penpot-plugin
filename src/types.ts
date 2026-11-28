@@ -90,7 +90,7 @@ export interface EmbeddedFontDescriptor {
   style: 'normal' | 'italic';
   format: 'woff' | 'woff2';
   url: string;
-  /** Bytes de la fuente descargados en el contexto del plugin (mismo origen que Penpot, sin CORS). */
+  /** Font bytes downloaded in the plugin context (same origin as Penpot, no CORS). */
   bytes?: Uint8Array;
 }
 

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./src/ui/styles.css">
 </head>
 <body>
-  <!-- Cabecera OIM -->
+  <!-- OIM header -->
   <header class="app-header">
     <div class="brand">
       <svg class="brand-icon" viewBox="0 0 64 64" width="22" height="22" role="img" aria-label="OIM">
@@ -29,17 +29,17 @@
     </div>
   </header>
 
-  <!-- Banner de Notificación / Estado -->
+  <!-- Notification / status banner -->
   <div id="status-badge" class="status-badge" role="status" aria-live="polite"></div>
 
-  <!-- Vista de Autenticación -->
+  <!-- Authentication view -->
   <section id="auth-card" class="card">
     <div class="card-header">
       <h2 id="auth-title" class="card-title">Sign in</h2>
       <span class="card-subtitle">OIM Cloud</span>
     </div>
 
-    <!-- Botón Google OAuth Oficial -->
+    <!-- Official Google OAuth button -->
     <button id="btn-google-login" class="btn-google" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -52,7 +52,7 @@
 
     <div class="divider">or</div>
 
-    <!-- Acceso por popup seguro en oim.media (Turnstile + políticas) -->
+    <!-- Secure popup sign-in on oim.media (Turnstile + policies) -->
     <button id="btn-oim-login" class="btn-primary btn-full" type="button">
       <span>Sign in with email on OIM</span>
     </button>
@@ -61,9 +61,9 @@
     </p>
   </section>
 
-  <!-- Vista Principal de Trabajo (oculta hasta que el usuario inicie sesión) -->
+  <!-- Main working view (hidden until the user signs in) -->
   <main id="main-content" class="card-stack hidden" style="display: flex; flex-direction: column; gap: 12px;">
-    <!-- Tarjeta de Estado de Selección -->
+    <!-- Selection status card -->
     <section id="selection-card" class="card">
       <div class="card-header">
         <div class="selection-info">
@@ -96,7 +96,7 @@
       </button>
     </section>
 
-    <!-- Tarjeta de Editor de Slots -->
+    <!-- Slot editor card -->
     <section id="slots-card" class="card hidden">
       <div class="card-header">
         <h2 class="card-title">
@@ -105,7 +105,7 @@
         </h2>
       </div>
 
-      <!-- Barra de idiomas limpia y moderna -->
+      <!-- Language bar -->
       <div class="lang-bar-container">
         <div id="global-lang-bar" class="lang-tabs"></div>
         <div class="add-lang-dropdown-wrapper">
@@ -115,7 +115,7 @@
         </div>
       </div>
 
-      <!-- Banner de traducción masiva con IA (visible en pestañas de idiomas adicionales) -->
+      <!-- Bulk AI translation banner (visible on additional language tabs) -->
       <div id="translate-all-box" class="translate-all-box hidden">
         <div class="translate-all-text">
           <span class="translate-all-title" id="translate-all-title">Translate to Spanish</span>
@@ -129,11 +129,11 @@
         </button>
       </div>
 
-      <!-- Lista dinámica de slots -->
+      <!-- Dynamic list of slots -->
       <div id="slots-container" class="slots-list"></div>
     </section>
 
-    <!-- Tarjeta de Parámetros de Firma y Empaquetado -->
+    <!-- Signing and packaging parameters card -->
     <section id="package-card" class="card hidden">
       <div class="card-header">
         <h2 class="card-title">Packaging and signing</h2>
@@ -149,7 +149,7 @@
         </select>
       </div>
 
-      <!-- Avisos dinámicos cuando alguna fuente no pudo incrustarse (licencia o descarga) -->
+      <!-- Dynamic warnings when a font could not be embedded (licence or download) -->
       <div id="font-warnings-box" class="font-warnings-box hidden" role="alert">
         <svg class="font-warning-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -162,7 +162,7 @@
         </div>
       </div>
 
-      <!-- Aviso permanente sobre licencias de tipografías incrustadas -->
+      <!-- Permanent notice about embedded font licences -->
       <div class="font-license-notice">
         <svg class="font-license-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
@@ -181,7 +181,7 @@
       </button>
     </section>
 
-    <!-- Visor JSON colapsable para desarrolladores -->
+    <!-- Collapsible JSON viewer for developers -->
     <details id="details-json" class="hidden">
       <summary style="font-size: 11px; color: var(--text-muted); cursor: pointer; padding: 4px 0;">OIM metadata (compiled JSON)</summary>
       <textarea id="json-viewer" class="json-viewer" readonly spellcheck="false"></textarea>
