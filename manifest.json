@@ -1,0 +1,15 @@
+{
+  "name": "OIM",
+  "description": "Export layouts directly into signed OIM interactive media format (.oim).",
+  "version": 2,
+  "icon": "icon.svg",
+  "code": "plugin.js",
+  "permissions": [
+    "content:read",
+    "content:write",
+    "user:read",
+    "library:read",
+    "allow:localstorage",
+    "allow:downloads"
+  ]
+}

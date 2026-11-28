@@ -1,0 +1,193 @@
+<!--
+  @license
+  Copyright (c) 2026 Xue Studios LLC
+  SPDX-License-Identifier: Apache-2.0
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OIM — Penpot Exporter</title>
+  <link rel="stylesheet" href="./src/ui/styles.css">
+</head>
+<body>
+  <!-- Cabecera OIM -->
+  <header class="app-header">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 64 64" width="22" height="22" role="img" aria-label="OIM">
+        <g transform="scale(0.25)"><g fill="currentColor"><path fill-rule="evenodd" d="M84.00 15.00H172.00A69.00 69.00 0 0 1 241.00 84.00V172.00A69.00 69.00 0 0 1 172.00 241.00H84.00A69.00 69.00 0 0 1 15.00 172.00V84.00A69.00 69.00 0 0 1 84.00 15.00ZM84.00 33.00H172.00A51.00 51.00 0 0 1 223.00 84.00V172.00A51.00 51.00 0 0 1 172.00 223.00H84.00A51.00 51.00 0 0 1 33.00 172.00V84.00A51.00 51.00 0 0 1 84.00 33.00Z"/><g transform="translate(128 128) rotate(-75)"><path fill-rule="evenodd" d="M-44.00 -53.00H44.00A25.00 25.00 0 0 1 69.00 -28.00V28.00A25.00 25.00 0 0 1 44.00 53.00H-44.00A25.00 25.00 0 0 1 -69.00 28.00V-28.00A25.00 25.00 0 0 1 -44.00 -53.00ZM-44.00 -35.00H44.00A7.00 7.00 0 0 1 51.00 -28.00V28.00A7.00 7.00 0 0 1 44.00 35.00H-44.00A7.00 7.00 0 0 1 -51.00 28.00V-28.00A7.00 7.00 0 0 1 -44.00 -35.00Z"/></g></g></g>
+      </svg>
+      <div class="brand-titles">
+        <div class="brand-title">OIM</div>
+        <div class="brand-subtitle">Interactive Media</div>
+      </div>
+    </div>
+    <div id="user-badge" class="user-badge">
+      <span id="user-email" class="user-email">Not signed in</span>
+      <button id="btn-sign-out" class="btn-ghost btn-sm hidden" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Banner de Notificación / Estado -->
+  <div id="status-badge" class="status-badge" role="status" aria-live="polite"></div>
+
+  <!-- Vista de Autenticación -->
+  <section id="auth-card" class="card">
+    <div class="card-header">
+      <h2 id="auth-title" class="card-title">Sign in</h2>
+      <span class="card-subtitle">OIM Cloud</span>
+    </div>
+
+    <!-- Botón Google OAuth Oficial -->
+    <button id="btn-google-login" class="btn-google" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+      </svg>
+      <span>Continue with Google</span>
+    </button>
+
+    <div class="divider">or</div>
+
+    <!-- Acceso por popup seguro en oim.media (Turnstile + políticas) -->
+    <button id="btn-oim-login" class="btn-primary btn-full" type="button">
+      <span>Sign in with email on OIM</span>
+    </button>
+    <p class="card-subtitle" style="text-align: center; font-size: 11px; margin-top: 2px;">
+      A secure window will open on <strong>oim.media</strong>, protected with Turnstile. Beta access by invitation.
+    </p>
+  </section>
+
+  <!-- Vista Principal de Trabajo (oculta hasta que el usuario inicie sesión) -->
+  <main id="main-content" class="card-stack hidden" style="display: flex; flex-direction: column; gap: 12px;">
+    <!-- Tarjeta de Estado de Selección -->
+    <section id="selection-card" class="card">
+      <div class="card-header">
+        <div class="selection-info">
+          <div id="selection-dot" class="dot"></div>
+          <span id="selection-text">No element selected</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="select-base-lang">Original design language in Penpot</label>
+        <select id="select-base-lang">
+          <option value="en">English (en)</option>
+          <option value="es" selected>Español (es)</option>
+          <option value="fr">Français (fr)</option>
+          <option value="de">Deutsch (de)</option>
+          <option value="pt">Português (pt)</option>
+          <option value="it">Italiano (it)</option>
+          <option value="ja">日本語 (ja)</option>
+          <option value="zh">中文 (zh)</option>
+        </select>
+      </div>
+
+      <button id="btn-extract" class="btn-primary btn-full" type="button" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Extract geometry</span>
+      </button>
+    </section>
+
+    <!-- Tarjeta de Editor de Slots -->
+    <section id="slots-card" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span>Text slots</span>
+          <span id="slots-count" class="count-badge">0</span>
+        </h2>
+      </div>
+
+      <!-- Barra de idiomas limpia y moderna -->
+      <div class="lang-bar-container">
+        <div id="global-lang-bar" class="lang-tabs"></div>
+        <div class="add-lang-dropdown-wrapper">
+          <select id="select-new-lang" class="select-add-lang" aria-label="Add another language">
+            <option value="" disabled selected>+ Add language...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Banner de traducción masiva con IA (visible en pestañas de idiomas adicionales) -->
+      <div id="translate-all-box" class="translate-all-box hidden">
+        <div class="translate-all-text">
+          <span class="translate-all-title" id="translate-all-title">Translate to Spanish</span>
+          <span class="translate-all-hint" id="translate-all-hint">Translate all texts with AI (uses 1 quota unit)</span>
+        </div>
+        <button id="btn-translate-all" class="btn-primary btn-sm" type="button" style="display: inline-flex; align-items: center; gap: 5px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          </svg>
+          <span>Translate all</span>
+        </button>
+      </div>
+
+      <!-- Lista dinámica de slots -->
+      <div id="slots-container" class="slots-list"></div>
+    </section>
+
+    <!-- Tarjeta de Parámetros de Firma y Empaquetado -->
+    <section id="package-card" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Packaging and signing</h2>
+        <span class="slot-badge">ECDSA</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="select-reedit">Re-editing in the editor</label>
+        <select id="select-reedit">
+          <option value="public">Free: anyone can re-edit it (template)</option>
+          <option value="author_only" selected>Only me: only the author can re-edit it</option>
+          <option value="sealed">Closed: no one can re-edit it</option>
+        </select>
+      </div>
+
+      <!-- Avisos dinámicos cuando alguna fuente no pudo incrustarse (licencia o descarga) -->
+      <div id="font-warnings-box" class="font-warnings-box hidden" role="alert">
+        <svg class="font-warning-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div class="font-warnings-body">
+          <div class="font-warnings-title">Font warnings</div>
+          <ul id="font-warnings-list" class="font-warnings-list"></ul>
+        </div>
+      </div>
+
+      <!-- Aviso permanente sobre licencias de tipografías incrustadas -->
+      <div class="font-license-notice">
+        <svg class="font-license-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>Design fonts are embedded automatically if their license allows it. Make sure you have the rights to distribute custom or commercial fonts.</span>
+      </div>
+
+      <button id="btn-package" class="btn-primary btn-full" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Package OIM</span>
+      </button>
+    </section>
+
+    <!-- Visor JSON colapsable para desarrolladores -->
+    <details id="details-json" class="hidden">
+      <summary style="font-size: 11px; color: var(--text-muted); cursor: pointer; padding: 4px 0;">OIM metadata (compiled JSON)</summary>
+      <textarea id="json-viewer" class="json-viewer" readonly spellcheck="false"></textarea>
+    </details>
+  </main>
+
+  <script type="module" src="./src/ui/main.ts"></script>
+</body>
+</html>

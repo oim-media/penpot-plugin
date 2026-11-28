@@ -1,0 +1,5 @@
+node_modules/
+dist/
+plugin.js
+.env
+.env.local

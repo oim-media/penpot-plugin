@@ -1,0 +1,33 @@
+# plugins.oim.media — Cloudflare Pages headers for OIM Penpot plugin
+# IMPORTANTE: Cloudflare Pages concatena valores de reglas superpuestas.
+# Cada cabecera aparece UNA sola vez para su alcance exacto.
+
+/*
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Resource-Policy: cross-origin
+
+/
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=300
+
+/index.html
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=300
+
+/penpot/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Cache-Control: public, max-age=0, must-revalidate
+
+/penpot/manifest.json
+  Content-Type: application/json; charset=utf-8
+
+/penpot/icon.svg
+  Content-Type: image/svg+xml; charset=utf-8
+
+/penpot/
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.oim.media https://*.supabase.co https://design.penpot.app https://fonts.googleapis.com https://fonts.gstatic.com https://studio.oim.media; object-src 'none'; base-uri 'self'; frame-ancestors https://design.penpot.app https://penpot.app
+
+/penpot/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.oim.media https://*.supabase.co https://design.penpot.app https://fonts.googleapis.com https://fonts.gstatic.com https://studio.oim.media; object-src 'none'; base-uri 'self'; frame-ancestors https://design.penpot.app https://penpot.app

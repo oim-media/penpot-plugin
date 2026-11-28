@@ -1,0 +1,32 @@
+{
+  "name": "oim-penpot-plugin",
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OIM interactive media exporter plugin for Penpot",
+  "scripts": {
+    "dev": "vite --port 5190 --strictPort --cors",
+    "build": "tsc --noEmit && vite build && vite build --config vite.plugin.config.ts && node scripts/prepare-pages.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@penpot/plugin-types": "^1.4.2",
+    "@types/node": "^22.20.7",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16",
+    "vite-plugin-singlefile": "^2.3.3",
+    "vitest": "^4.1.0"
+  },
+  "dependencies": {
+    "@oim-media/core": "1.36.9",
+    "@supabase/supabase-js": "^2.108.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oim-media/penpot-plugin"
+  },
+  "packageManager": "pnpm@10.12.1"
+}
