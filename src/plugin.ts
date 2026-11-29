@@ -257,6 +257,38 @@ export function autoWidthRoom(isAutoWidth: boolean, width: number, align: string
   return align === 'right' ? room : align === 'center' ? room / 2 : 0;
 }
 
+/**
+ * Where a fixed box sits once fitted to its text. The viewer centres a text in its box, while
+ * Penpot puts it at the top (its default) or the bottom: a box cut to the text keeps it there.
+ */
+export function boxOnText(boxH: number, textH: number, verticalAlign?: string, rotation = 0): { dy: number; height: number } {
+  // shortcut: a turned text keeps its box, its offset runs along its own axis; fit it when one shows it.
+  if (verticalAlign === 'center' || !(textH > 0) || textH >= boxH || Number(rotation) % 360) return { dy: 0, height: boxH };
+  return { dy: verticalAlign === 'bottom' ? boxH - textH : 0, height: textH };
+}
+
+/**
+ * The height a fixed text's lines take, read by letting Penpot grow the box to them and putting it
+ * back. Penpot lays the text out a moment later, so the height is read once it changes.
+ */
+async function textLinesHeight(node: any): Promise<number> {
+  if (node.growType !== 'fixed' || typeof node.resize !== 'function') return 0;
+  const { width, height } = node;
+  try {
+    node.growType = 'auto-height';
+    // shortcut: a text whose lines fill the box exactly waits the whole 300 ms; fine for a handful of slots.
+    for (let waited = 0; waited < 300 && node.height === height; waited += 25) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    return node.height;
+  } catch {
+    return 0;
+  } finally {
+    node.growType = 'fixed';
+    node.resize(width, height);
+  }
+}
+
 export function saveConfig(config: OimBoardConfig): void {
   const board = selectedBoard();
   if (board && config) {
@@ -444,9 +476,9 @@ export async function exportSelection(
               ? node.x - board.x
               : (node.boardX ?? 0)) - autoWidthRoom(isAutoWidth, w, align, node.rotation),
           y_px:
-            typeof node.y === 'number' && typeof board.y === 'number'
+            (typeof node.y === 'number' && typeof board.y === 'number'
               ? node.y - board.y
-              : (node.boardY ?? 0),
+              : (node.boardY ?? 0)),
           width_px: w + autoWidthRoom(isAutoWidth, w, 'right'),
           height_px: h,
           // Another language grows the box as Penpot does; core >= 1.36.9 caps it by the canvas.
@@ -531,6 +563,15 @@ export async function exportSelection(
       for (const child of board.children) {
         traverse(child);
       }
+    }
+
+    // The viewer centres a text in its box: cut each fixed box to its lines, where Penpot puts them.
+    for (const slot of slots) {
+      const node = slot.type === 'text' && slot.raw_px ? (findNodeById(slot.id) as any) : null;
+      if (!node) continue;
+      const onText = boxOnText(slot.raw_px!.height_px, await textLinesHeight(node), node.verticalAlign, node.rotation);
+      slot.raw_px!.y_px += onText.dy;
+      slot.raw_px!.height_px = onText.height;
     }
 
     // Extract WOFF font descriptors through the native Penpot API
