@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   autoWidthRoom,
+  boxOnText,
   initPlugin,
   exportSelection,
   finishExportSelection,
@@ -520,5 +521,14 @@ describe('Penpot OIM Exporter Plugin Core (TypeScript)', () => {
     expect(autoWidthRoom(true, 20, 'right')).toBe(4);
     expect(autoWidthRoom(false, 100, 'right')).toBe(0);
     expect(autoWidthRoom(true, 95, 'right', 270)).toBe(0);
+  });
+
+  it('moves a fixed box onto its text, since the viewer centres the text in its box', () => {
+    expect(boxOnText(220, 96, 'bottom')).toEqual({ dy: 124, height: 96 });
+    expect(boxOnText(220, 96, 'top')).toEqual({ dy: 0, height: 96 });
+    expect(boxOnText(220, 96, undefined)).toEqual({ dy: 0, height: 96 }); // Penpot's default is top
+    expect(boxOnText(220, 96, 'center')).toEqual({ dy: 0, height: 220 });
+    expect(boxOnText(80, 96, 'bottom')).toEqual({ dy: 0, height: 80 }); // overflowing text: keep the box
+    expect(boxOnText(220, 96, 'bottom', 90)).toEqual({ dy: 0, height: 220 });
   });
 });
