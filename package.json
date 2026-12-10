@@ -21,7 +21,7 @@
     "vitest": "^4.1.0"
   },
   "dependencies": {
-    "@oim-media/core": "1.36.9",
+    "@oim-media/core": "1.38.7",
     "@supabase/supabase-js": "^2.108.2"
   },
   "repository": {
