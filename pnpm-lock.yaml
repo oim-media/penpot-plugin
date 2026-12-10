@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@oim-media/core':
-        specifier: 1.36.9
-        version: 1.36.9
+        specifier: 1.38.7
+        version: 1.38.7(zod@4.6.7)
       '@supabase/supabase-js':
         specifier: ^2.108.2
         version: 2.119.2
@@ -39,8 +39,13 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@oim-media/core@1.36.9':
-    resolution: {integrity: sha512-oBVq8lvIQXpRIXKU+hTVeKOCs55xoeVeExykNgHyZD32TAI++3pks4EZ5k+JPysrw7jjMJ2/+iym4rkdHcv78Q==}
+  '@oim-media/core@1.38.7':
+    resolution: {integrity: sha512-hTcZIDlASGOxmrQUocqAbCj+mXzlMnEZ4utXmPS7d3Iat5efSWt4//vH3uDJ5wZ+9PWVSRVkoqd29su9SuEY6g==}
+    peerDependencies:
+      zod: ^4.6.6
+    peerDependenciesMeta:
+      zod:
+        optional: true
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -517,8 +522,8 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@oim-media/core@1.36.9':
-    dependencies:
+  '@oim-media/core@1.38.7(zod@4.6.7)':
+    optionalDependencies:
       zod: 4.6.7
 
   '@oxc-project/types@0.160.0': {}
@@ -858,4 +863,5 @@ snapshots:
       siginfo: 2.0.0
       stackback: 0.0.2
 
-  zod@4.6.7: {}
+  zod@4.6.7:
+    optional: true

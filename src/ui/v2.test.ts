@@ -33,7 +33,9 @@ describe('toV2FromPayload', () => {
     const label = { ...payload.slots_raw[0], id: 'label', x_px: -56, y_px: 262, width_px: 204, height_px: 20, style: { rotation: 270 } };
     const doc = toV2FromPayload({ ...payload, slots_raw: [label, payload.slots_raw[0]] } as any);
     const box = (id: string) => doc.layers.find((l: any) => l.id === id).box;
-    expect([box('label').x, box('label').y]).toEqual([-56, 262]);
+    // Core turns px into % of the canvas and back: a float remainder, not a move.
+    expect(box('label').x).toBeCloseTo(-56, 6);
+    expect(box('label').y).toBeCloseTo(262, 6);
     expect([box('title').x, box('title').y]).toEqual([100, 80]);
   });
 
