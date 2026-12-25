@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { OIM_PACKAGE_FIELDS } from '@oim-media/core/api';
-import { packageOimBinary, translateSlotText, consumeAiQuota, translateMultipleSlots } from './api';
+import { packageOimBinary, translateSlotText, translateMultipleSlots } from './api';
 import {
   initSupabaseAuth,
   signInWithOimPopup,
@@ -106,70 +106,6 @@ describe('OIM API Client (src/ui/api.ts)', () => {
     });
   });
 
-  describe('consumeAiQuota', () => {
-    it('throws if no token is provided', async () => {
-      await expect(consumeAiQuota('')).rejects.toThrow(
-        'Authentication required: you must sign in to OIM to translate.'
-      );
-    });
-
-    it('throws a session error if the server responds 401', async () => {
-      globalThis.fetch = vi.fn().mockResolvedValue({
-        ok: false,
-        status: 401,
-        statusText: 'Unauthorized',
-      });
-
-      await expect(consumeAiQuota('token-invalido')).rejects.toThrow(
-        'Session expired or unauthorized. Sign in to OIM again.'
-      );
-    });
-
-    it('throws if the AI quota is exhausted (allowed: false)', async () => {
-      globalThis.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          allowed: false,
-          remaining: 0,
-          plan: 'Free',
-          maxQuota: 10,
-        }),
-      });
-
-      await expect(consumeAiQuota('token-sin-cuota')).rejects.toThrow(
-        /AI quota exhausted for your plan \(Free\)/
-      );
-    });
-
-    it('returns a successful result if the quota allows the request (allowed: true)', async () => {
-      globalThis.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          allowed: true,
-          remaining: 49,
-          plan: 'Pro',
-          maxQuota: 50,
-        }),
-      });
-
-      const res = await consumeAiQuota('token-valido');
-      expect(res.allowed).toBe(true);
-      expect(res.remaining).toBe(49);
-      expect(res.plan).toBe('Pro');
-      expect(globalThis.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/v1/ai/quota'),
-        expect.objectContaining({
-          method: 'POST',
-          headers: expect.objectContaining({
-            Authorization: 'Bearer token-valido',
-          }),
-        })
-      );
-    });
-  });
-
   describe('translateSlotText', () => {
     it('throws if no token is provided', async () => {
       await expect(translateSlotText('Hola', 'es', 'en', '')).rejects.toThrow(
@@ -177,7 +113,7 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       );
     });
 
-    it('does not consume quota or translate if the text is empty or the source language equals the target', async () => {
+    it('does not translate if the text is empty or the source language equals the target', async () => {
       const fetchSpy = vi.fn();
       globalThis.fetch = fetchSpy;
 
@@ -187,15 +123,8 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it('consumes quota on the backend, then returns the translation from the editor', async () => {
+    it('asks only the editor, which charges the quota', async () => {
       globalThis.fetch = vi.fn()
-        // 1. Call to /v1/ai/quota
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          json: async () => ({ allowed: true, remaining: 10, plan: 'Pro', maxQuota: 50 }),
-        })
-        // 2. Call to Google Translate
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
@@ -204,24 +133,21 @@ describe('OIM API Client (src/ui/api.ts)', () => {
 
       const res = await translateSlotText('Hola mundo', 'es', 'en', 'trans-token');
       expect(res).toBe('Hello world');
-      expect(globalThis.fetch).toHaveBeenCalledTimes(2);
-      const [url, init] = (globalThis.fetch as any).mock.calls[1];
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+      const [url, init] = (globalThis.fetch as any).mock.calls[0];
       expect(url).toBe('https://studio.oim.media/api/translate');
       expect(JSON.parse(init.body)).toEqual({ text: 'Hola mundo', targetLang: 'en', sourceLang: 'es' });
       expect(init.headers.Authorization).toBe('Bearer trans-token');
     });
 
-    it('rejects without translating if the AI quota is exhausted', async () => {
-      globalThis.fetch = vi.fn().mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({ allowed: false, remaining: 0, plan: 'Free', maxQuota: 0 }),
+    it('says in English that the plan has no AI quota left, without retrying', async () => {
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 402,
+        json: async () => ({ error: 'Traducir con IA está incluido en el plan Pro.', code: 'OIM_E_TRANSLATE_NEEDS_PRO' }),
       });
 
-      await expect(translateSlotText('Texto importante', 'es', 'fr', 'trans-token')).rejects.toThrow(
-        /AI quota exhausted/
-      );
-      // Only 1 call (the quota); it never reached Google Translate
+      await expect(translateSlotText('Texto importante', 'es', 'fr', 'trans-token')).rejects.toThrow(/Not enough AI quota/);
       expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     });
   });
@@ -229,7 +155,6 @@ describe('OIM API Client (src/ui/api.ts)', () => {
   describe('translateMultipleSlots', () => {
     it('sends every text in one request and reports the ones the editor could not translate', async () => {
       globalThis.fetch = vi.fn()
-        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ allowed: true }) })
         .mockResolvedValueOnce({
           ok: true,
           status: 200,
@@ -244,14 +169,17 @@ describe('OIM API Client (src/ui/api.ts)', () => {
       expect(res.translated.get('a')).toBe('Hello');
       expect(res.translated.has('b')).toBe(false);
       expect(res.failed).toEqual([{ id: 'b', reason: 'Too long' }]);
-      expect(globalThis.fetch).toHaveBeenCalledTimes(2);
-      expect(JSON.parse((globalThis.fetch as any).mock.calls[1][1].body).items).toHaveLength(2);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+      expect(JSON.parse((globalThis.fetch as any).mock.calls[0][1].body).items).toHaveLength(2);
+    });
+
+    it('throws if no token is provided', async () => {
+      await expect(translateMultipleSlots([{ id: 'a', text: 'Hola' }], 'es', 'en', '')).rejects.toThrow('Authentication required');
     });
 
     it('waits out the per-minute limit of the editor and retries', async () => {
       vi.useFakeTimers();
       globalThis.fetch = vi.fn()
-        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ allowed: true }) })
         .mockResolvedValueOnce({ ok: false, status: 429, headers: { get: () => '5' } })
         .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ results: [{ translatedText: 'Hello' }] }) });
       const pending = translateMultipleSlots([{ id: 'a', text: 'Hola' }], 'es', 'en', 't');
