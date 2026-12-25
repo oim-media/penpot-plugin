@@ -412,7 +412,7 @@ function renderSlotsEditor(): void {
         translateAllTitle.textContent = `Translate all to ${getLanguageName(activeGlobalLang)}`;
       }
       if (translateAllHint) {
-        translateAllHint.textContent = `Translate all slots from ${currentBaseLang.toUpperCase()} to ${activeGlobalLang.toUpperCase()} with AI (uses 1 quota unit)`;
+        translateAllHint.textContent = `Translate all slots from ${currentBaseLang.toUpperCase()} to ${activeGlobalLang.toUpperCase()} with AI (uses your plan's AI quota)`;
       }
     } else {
       translateAllBox.classList.add('hidden');
@@ -958,7 +958,7 @@ function init(): void {
     });
   }
 
-  // Button to translate everything with AI (1 quota unit)
+  // Button to translate everything with AI
   if (btnTranslateAll) {
     btnTranslateAll.addEventListener('click', async () => {
       const token = currentSession?.access_token;

@@ -78,66 +78,15 @@ export async function packageOimBinary(
   };
 }
 
-export interface AiQuotaResult {
-  allowed: boolean;
-  remaining: number;
-  plan: string;
-  maxQuota: number;
-}
-
 /**
- * Consumes one unit of the user's AI quota on the official OIM backend (/v1/ai/quota).
- * Throws if the quota is exhausted or the user is not signed in.
- */
-export async function consumeAiQuota(token: string, backendUrl?: string): Promise<AiQuotaResult> {
-  if (!token || !token.trim()) {
-    throw new Error('Authentication required: you must sign in to OIM to translate.');
-  }
-
-  const base = (backendUrl || DEFAULT_BACKEND_URL).replace(/\/+$/, '');
-  const endpoint = `${base}/v1/ai/quota`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token.trim()}`,
-    },
-  });
-
-  if (response.status === 401 || response.status === 403) {
-    throw new Error('Session expired or unauthorized. Sign in to OIM again.');
-  }
-
-  if (!response.ok) {
-    let errorDetail = response.statusText;
-    try {
-      const errJson = await response.json();
-      errorDetail = errJson.error || errJson.detail || errorDetail;
-    } catch {
-      // Ignore a failure to read the JSON
-    }
-    throw new Error(`Error checking AI quota (${response.status}): ${errorDetail}`);
-  }
-
-  const data: AiQuotaResult = await response.json();
-  if (!data.allowed) {
-    const plan = data.plan || 'Free';
-    throw new Error(`AI quota exhausted for your plan (${plan}). Upgrade your plan at oim.media for more translations.`);
-  }
-
-  return data;
-}
-
-/**
- * Translates a slot's text, consuming the signed-in user's AI quota,
- * like the other OIM tools.
+ * Translates a slot's text. The editor's server charges the AI quota of the
+ * signed-in user, so nothing here asks for it: it would be charged twice.
  */
 export async function translateSlotText(
   text: string,
   fromLang: string,
   toLang: string,
-  token: string,
-  backendUrl?: string
+  token: string
 ): Promise<string> {
   if (!text || !text.trim()) return text;
   if (fromLang === toLang) return text;
@@ -146,14 +95,11 @@ export async function translateSlotText(
     throw new Error('Authentication required: you must sign in to OIM to translate.');
   }
 
-  // 1. Consume and validate the user's AI quota on the backend
-  await consumeAiQuota(token, backendUrl);
-
   return editorTranslate(text, fromLang, toLang, token);
 }
 
 /**
- * «Translate all»: every text in one request to the editor and one unit of AI quota. A text the
+ * «Translate all»: every text in one request to the editor. A text the
  * editor could not translate (too long, say) comes back in `failed` with the reason, and keeps
  * its words: it is never filled with the original text.
  */
@@ -161,15 +107,16 @@ export async function translateMultipleSlots(
   items: Array<{ id: string; text: string }>,
   fromLang: string,
   toLang: string,
-  token: string,
-  backendUrl?: string
+  token: string
 ): Promise<{ translated: Map<string, string>; failed: Array<{ id: string; reason: string }> }> {
   const translated = new Map<string, string>();
   const failed: Array<{ id: string; reason: string }> = [];
   const pending = (items || []).filter((i) => i.text && i.text.trim());
   if (pending.length === 0) return { translated, failed };
 
-  await consumeAiQuota(token, backendUrl);
+  if (!token || !token.trim()) {
+    throw new Error('Authentication required: you must sign in to OIM to translate.');
+  }
 
   const data = await postTranslate({ items: pending.map((i) => ({ text: i.text })), ...langs(fromLang, toLang) }, token);
   const results: any[] = Array.isArray(data?.results) ? data.results : [];
@@ -205,6 +152,10 @@ async function postTranslate(body: Record<string, unknown>, token: string): Prom
     }
     if (response.status === 401 || response.status === 403) {
       throw new Error('Session expired. Sign in to OIM again.');
+    }
+    if (response.status === 402) {
+      // Its reason comes in Spanish; this window is in English.
+      throw new Error('Not enough AI quota in your OIM plan for this translation. AI translation is included in Pro and renews every 24 hours.');
     }
     if (!response.ok) {
       let reason = `Translation failed (${response.status}).`;
