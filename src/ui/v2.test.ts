@@ -39,6 +39,13 @@ describe('toV2FromPayload', () => {
     expect([box('title').x, box('title').y]).toEqual([100, 80]);
   });
 
+  it('keeps a straight box that starts off the canvas where it is', () => {
+    const slot = { ...payload.slots_raw[0], id: 'edge', x_px: -56, y_px: -20 };
+    const { box } = toV2FromPayload({ ...payload, slots_raw: [slot] } as any).layers.find((l: any) => l.id === 'edge');
+    expect(box.x).toBeCloseTo(-56, 6);
+    expect(box.y).toBeCloseTo(-20, 6);
+  });
+
   it('builds the 2.0 document without the network', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const doc = toV2FromPayload(payload as any, [{ family: 'Inter', data: 'AAAA' }]);
