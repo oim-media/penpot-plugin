@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@oim-media/core':
-        specifier: 1.38.7
-        version: 1.38.7(zod@4.6.7)
+        specifier: 1.52.3
+        version: 1.52.3(zod@4.6.7)
       '@supabase/supabase-js':
         specifier: ^2.108.2
         version: 2.119.2
@@ -39,8 +39,8 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@oim-media/core@1.38.7':
-    resolution: {integrity: sha512-hTcZIDlASGOxmrQUocqAbCj+mXzlMnEZ4utXmPS7d3Iat5efSWt4//vH3uDJ5wZ+9PWVSRVkoqd29su9SuEY6g==}
+  '@oim-media/core@1.52.3':
+    resolution: {integrity: sha512-iFLfySXdwKTGN7KgrMUytXSKTRx74Qu3mp6UaT7jkT42rRMuNeCNM78nwo7XHtUikLPkupBzMdrFGmEd2jQxKw==}
     peerDependencies:
       zod: ^4.6.6
     peerDependenciesMeta:
@@ -522,7 +522,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@oim-media/core@1.38.7(zod@4.6.7)':
+  '@oim-media/core@1.52.3(zod@4.6.7)':
     optionalDependencies:
       zod: 4.6.7
 
